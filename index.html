@@ -3161,7 +3161,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                     <div class="active-conditions">${compactConditions(c)?'':activeConditionsHtml}${(c.activeSpellEffects||[]).map(effect=>`<button class="spell-effect-remove" data-effect="${escapeHtml(effect.id)}" data-tooltip="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}" aria-label="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}">✨ ${escapeHtml(effect.name)}${Number.isFinite(effect.expiresRound)?` · ${Math.max(0,effect.expiresRound-currentRound)}р`:``} ×</button>`).join('')}</div>
                     ${concentrationHtml}
                     <div class="hp-panel">
-                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="урон" data-tooltip="Введите значение урона/лечения"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон">⚔️</button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение">💚</button>${c.isMonster ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="урон" data-tooltip="Урон или лечение · колесо ±1 · Shift + колесо ±5"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон">⚔️</button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение">💚</button>${c.isMonster ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
                         <div><span>❤️ </span><input class="hp-input" data-id="${c.id}" value="${c.currentHp}" data-tooltip="Текущие хиты">/<input class="max-hp-input" data-id="${c.id}" value="${c.maxHp}" data-tooltip="Максимум хитов"></div>
                         <div><span><i class="fa-solid fa-heart-circle-plus"></i> Врем </span><input class="temp-input" data-id="${c.id}" value="${c.tempHp}" data-tooltip="Временные хиты"></div>
                         <button class="remove-btn" data-id="${c.id}" data-tooltip="Удалить персонажа"><i class="fa-solid fa-trash"></i></button>
@@ -3199,6 +3199,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             document.querySelector(`.concentration-fail[data-id="${c.id}"]`)?.addEventListener('click',()=>resolveConcentration(c,false));
             const dmgField = document.getElementById(`dmgVal-${c.id}`);
             if (dmgField) {
+                dmgField.addEventListener('wheel',e=>{
+                    if(e.ctrlKey||e.metaKey||e.altKey||!e.deltaY)return;
+                    e.preventDefault();
+                    const value=Number(dmgField.value);
+                    if(!Number.isSafeInteger(value))return;
+                    dmgField.value=String(Math.max(0,value-Math.sign(e.deltaY)*(e.shiftKey?5:1)));
+                },{passive:false});
                 dmgField.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();e.stopPropagation();const value=Number(dmgField.value.trim());if(Number.isFinite(value)&&value>0){const damage=Math.floor(value);dmgField.value='';applyDamage(c,damage);}}};
                 document.querySelector(`.apply-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, val); else applyDamage(c, 0); dmgField.value = ''; };
                 document.querySelector(`.half-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, Math.floor(val/2)); dmgField.value = ''; };
