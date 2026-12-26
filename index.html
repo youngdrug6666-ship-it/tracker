@@ -941,7 +941,10 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 </style>
 <link rel="stylesheet" href="hero-card.css?v=4">
 <style>
-#combatantsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+#combatantsGrid{gap:13px!important}
+#combatantsGrid>.combat-card{zoom:var(--combat-fit,1)}
+#combatantsGrid .hero-condition-icons .cond-item{width:23px;height:23px}
+#combatantsGrid .log-area:empty{display:none}
 #combatantsGrid>.combat-card{width:100%!important;max-width:none!important}
 #combatantsGrid .conditions-list,#combatantsGrid .spell-slots,#combatantsGrid .log-area{max-height:none!important;height:auto!important;overflow:visible!important}
 #combatantsGrid .hero-condition-icons{flex-wrap:wrap}
@@ -3396,5 +3399,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
 })();
 </script>
 <script src="turn-flames.js?v=portal-5"></script>
+<script>
+(()=>{
+ const grid=document.getElementById('combatantsGrid');
+ let frame;
+ function fit(){
+   const cards=Array.from(grid.querySelectorAll(':scope > .combat-card')).slice(0,8);
+   const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+   let scale=1;
+   if(columns===4 && cards.length){
+     const top=grid.getBoundingClientRect().top+window.scrollY;
+     const room=(window.innerHeight-top-38)/2;
+     const tallest=Math.max(...cards.map(card=>card.offsetHeight));
+     scale=Math.min(1,Math.max(.68,Math.floor(100*room/tallest)/100));
+   }
+   // Only shrink during a layout pass: wider lines after zoom may reduce wrapping.
+   if(scale<Number(grid.style.getPropertyValue('--combat-fit')||1))
+     grid.style.setProperty('--combat-fit',scale);
+ }
+ function reset(){
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>{grid.style.removeProperty('--combat-fit');fit()});
+ }
+ new MutationObserver(reset).observe(grid,{childList:true,subtree:true,characterData:true});
+ new ResizeObserver(fit).observe(grid);
+ window.addEventListener('resize',reset);
+ document.fonts.ready.then(reset);
+ reset();
+})();
+</script>
 </body>
 </html>
