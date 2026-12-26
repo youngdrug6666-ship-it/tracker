@@ -952,7 +952,7 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
  #combatantsGrid>.combat-card>.card-content{gap:2px}
  #combatantsGrid .active-conditions:empty{display:none}
 }
-#combatantsGrid>.combat-card{zoom:var(--combat-fit,1)}
+html{scrollbar-gutter:stable}
 #combatantsGrid .hero-condition-icons .cond-item{width:23px;height:23px}
 #combatantsGrid .log-area:empty{display:none}
 #combatantsGrid>.combat-card{width:100%!important;max-width:none!important}
@@ -1115,7 +1115,7 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 <script defer src="audio-player.js?v=track-sort-14"></script>
 <link rel="stylesheet" href="audio-player.css?v=mixer-4">
 <script>
-   (function(){
+   (async function(){
     // ========== Глобальные данные ==========
     let combatants = [];
     const selectedCombatants=new Set();
@@ -1223,8 +1223,7 @@ async function loadUuidMap() {
         sessions[currentSessionId].currentRound = currentRound;
         sessions[currentSessionId].nextId = nextId;
         sessions[currentSessionId].knownMonsterTypes=[...knownMonsterTypes];
-        localStorage.setItem("dnd_sessions", JSON.stringify(sessions));
-        localStorage.setItem("dnd_current_session", currentSessionId);
+        persistCampaigns();
         queueCombatHistory();
     }
     function loadSession(sessionId) {
@@ -1283,16 +1282,70 @@ async function loadUuidMap() {
         if (!confirm("Сбросить ВСЕ сессии? Текущий прогресс будет потерян. Начнётся новая чистая кампания.")) return;
         sessions = { default: { name: "Кампания 1", combatants: [], currentTurnIndex: 0, currentRound: 1, nextId: 1 } };
         currentSessionId = "default";
-        localStorage.removeItem("dnd_sessions");
-        localStorage.removeItem("dnd_current_session");
         loadSession("default");
         saveCurrentStateToSession();
     }
-    function initSessions() {
-        let stored = localStorage.getItem("dnd_sessions");
-        if (stored) {
-            sessions = JSON.parse(stored);
-            let last = localStorage.getItem("dnd_current_session");
+    let campaignDB, pendingWrites=0, unsaved=false, revision=0;
+    function campaignIO(write){
+        return new Promise((resolve,reject)=>{
+            const tx=campaignDB.transaction('campaigns',write?'readwrite':'readonly');
+            const table=tx.objectStore('campaigns');
+            const req=write?table.put(write,'state'):table.get('state');
+            tx.oncomplete=()=>resolve(req.result);
+            tx.onabort=()=>reject(tx.error||new Error('Запись прервана'));
+        });
+    }
+    async function readCampaigns(){
+        campaignDB=await new Promise((resolve,reject)=>{
+            const req=indexedDB.open('tracker-campaigns-v1',1);
+            req.onupgradeneeded=()=>req.result.createObjectStore('campaigns');
+            req.onerror=()=>reject(req.error);
+            req.onsuccess=()=>resolve(req.result);
+        });
+        const state=await campaignIO();
+        if(state){
+            if(!state.sessions||!Object.keys(state.sessions).length)throw Error('Нет кампаний');
+            return state;
+        }
+        const legacy=localStorage.getItem('dnd_sessions');
+        if(!legacy)return null;
+        const data={sessions:JSON.parse(legacy),current:localStorage.getItem('dnd_current_session')};
+        if(!data.sessions||!Object.keys(data.sessions).length)throw Error('Пустое сохранение');
+        await campaignIO(data);
+        const check=await campaignIO();
+        if(JSON.stringify(check)!==JSON.stringify(data))throw Error('Не удалось проверить перенос');
+        if(localStorage.getItem('dnd_sessions')===legacy){
+            localStorage.removeItem('dnd_sessions');
+            localStorage.removeItem('dnd_current_session');
+        }
+        return data;
+    }
+    async function persistCampaigns(){
+        const id=++revision;
+        pendingWrites++;
+        try{
+            await campaignIO({sessions,current:currentSessionId});
+            if(id===revision){unsaved=false;document.getElementById('saveWarning')?.remove()}
+        }catch(error){
+            console.error(error);
+            if(id===revision){
+                unsaved=true;
+                if(!document.getElementById('saveWarning')){
+                    const warning=document.createElement('div');
+                    warning.id='saveWarning';
+                    warning.style.cssText='position:fixed;bottom:10px;left:10px;max-width:80vw;background:#832844;padding:12px;color:white;z-index:999999';
+                    warning.textContent='Изменения не сохранены. Не закрывайте вкладку. Меню → Скачать полную копию.';
+                    document.body.append(warning);
+                }
+            }
+        }finally{pendingWrites--}
+    }
+    window.addEventListener('beforeunload',e=>{if(unsaved||pendingWrites){e.preventDefault();e.returnValue=true}});
+    async function initSessions() {
+        const stored=await readCampaigns();
+        if(stored){
+            sessions=stored.sessions;
+            const last=stored.current;
             if (last && sessions[last]) currentSessionId = last;
             else currentSessionId = Object.keys(sessions)[0];
             loadSession(currentSessionId);
@@ -2988,7 +3041,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         renderCombat(); 
         saveCurrentStateToSession();
     } catch(e) { 
-        alert("Ошибка разбора JSON: " + e.message); 
+        alert((e instanceof SyntaxError?"Ошибка разбора JSON: ":"Ошибка импорта героя: ") + e.message); 
     }
 }
 
@@ -3333,8 +3386,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             const monsters=JSON.parse(localStorage.getItem('dnd_custom_monsters_v1')||'[]'),renames=new Map(),occupied=new Set(fullMonstersMap.keys());
             for(const m of restored.monsters){let name=m.name;if(occupied.has(name.toLowerCase())){let n=1;while(occupied.has((name+' · копия '+n).toLowerCase()))n++;name+=' · копия '+n;}occupied.add(name.toLowerCase());renames.set(m.name,name);m.name=name;if(m._builderDraft)m._builderDraft.name=name;monsters.push(m);}
             for(const [id,s] of Object.entries(restored.sessions))if(!Object.hasOwn(sessions,id))for(const c of s.combatants)if(c.isMonster&&renames.has(c.name))c.name=renames.get(c.name);
-            const previousKeys=Object.fromEntries(['dnd_custom_monsters_v1','dnd_sessions','dnd_current_session'].map(key=>[key,localStorage.getItem(key)]));
-            try{localStorage.setItem('dnd_custom_monsters_v1',JSON.stringify(monsters));localStorage.setItem('dnd_sessions',JSON.stringify(restored.sessions));localStorage.setItem('dnd_current_session',restored.currentSession);}catch(error){for(const [key,value] of Object.entries(previousKeys))if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);throw error;}
+            const previousKeys=Object.fromEntries(['dnd_custom_monsters_v1'].map(key=>[key,localStorage.getItem(key)]));
+            try{localStorage.setItem('dnd_custom_monsters_v1',JSON.stringify(monsters));await campaignIO({sessions:restored.sessions,current:restored.currentSession});}catch(error){for(const [key,value] of Object.entries(previousKeys))if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);throw error;}
             for(const m of restored.monsters)registerCustomMonster(m);
             sessions=restored.sessions;loadSession(restored.currentSession);initFilters();renderBestiary();if(full&&typeof full.settings?.dnd_audio_settings_v1==='string'){const incoming=JSON.parse(full.settings.dnd_audio_settings_v1),existing=JSON.parse(localStorage.getItem('dnd_audio_settings_v1')||'{}');localStorage.setItem('dnd_audio_settings_v1',JSON.stringify({...incoming,...existing,folders:[...new Set([...(incoming.folders||[]),...(existing.folders||[])])],gains:{...incoming.gains,...existing.gains},loops:{...incoming.loops,...existing.loops}}));}status.textContent=full?'Кампании и аудиобаза восстановлены. Прежние данные сохранены. Обнови страницу для загрузки музыки в плеер.':'Кампании восстановлены. Прежние сохранения оставлены.';
         }catch(error){status.textContent='Не удалось восстановить: '+error.message;}finally{e.target.value='';}
@@ -3376,7 +3429,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     // Обновляем обработчик сворачивания верхней панели
    
       document.getElementById('addCustomMonsterBtn').disabled=true;
-      initSessions();
+      document.body.inert=true;
+      try{await initSessions()}catch(error){
+        console.error(error);
+        alert('Не удалось открыть хранилище кампаний. Не очищайте данные сайта. Проверьте доступ к хранилищу и перезагрузите страницу. '+error.message);
+        return;
+      }
+      document.body.inert=false;
       document.getElementById('monsterResultCount').textContent='Загрузка бестиария…';
       Promise.all([
         loadBestiaryFromFile(),
@@ -3419,34 +3478,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
 })();
 </script>
 <script src="turn-flames.js?v=portal-5"></script>
-<script>
-(()=>{
- const grid=document.getElementById('combatantsGrid');
- let frame;
- function fit(){
-   const cards=Array.from(grid.querySelectorAll(':scope > .combat-card')).slice(0,8);
-   const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-   let scale=1;
-   if(columns===4 && cards.length){
-     const top=grid.getBoundingClientRect().top+window.scrollY;
-     const room=(window.innerHeight-top-38)/Math.ceil(cards.length/columns);
-     const tallest=Math.max(...cards.map(card=>card.offsetHeight));
-     scale=Math.min(1,Math.max(.68,Math.floor(100*room/tallest)/100));
-   }
-   // Only shrink during a layout pass: wider lines after zoom may reduce wrapping.
-   if(scale<Number(grid.style.getPropertyValue('--combat-fit')||1))
-     grid.style.setProperty('--combat-fit',scale);
- }
- function reset(){
-   cancelAnimationFrame(frame);
-   frame=requestAnimationFrame(()=>{grid.style.removeProperty('--combat-fit');fit()});
- }
- new MutationObserver(reset).observe(grid,{childList:true,subtree:true,characterData:true});
- new ResizeObserver(fit).observe(grid);
- window.addEventListener('resize',reset);
- document.fonts.ready.then(reset);
- reset();
-})();
-</script>
 </body>
 </html>
