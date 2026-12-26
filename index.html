@@ -930,8 +930,8 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 
 /* Keep each combat card at its natural compact height, independent of taller neighbours. */
 #combatantsGrid{align-items:start!important;grid-auto-rows:auto}
-#combatantsGrid>.combat-card{min-height:340px!important;height:340px!important;max-height:340px;align-self:start;transform:none!important;animation:none!important}
-#combatantsGrid>.combat-card>.card-content{height:100%!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;gap:3px;padding-right:2px}
+#combatantsGrid>.combat-card{min-height:0!important;height:auto!important;max-height:none;align-self:start;transform:none!important;animation:none!important}
+#combatantsGrid>.combat-card>.card-content{height:auto!important;min-height:0;overflow:visible!important;gap:3px;padding-right:2px}
 #combatantsGrid>.combat-card>.card-content>*{flex-shrink:0}
 #combatantsGrid .turn-label{position:static;align-self:flex-end;height:0;min-height:0;overflow:visible;transform:translateY(-12px);margin:0;padding-top:0;padding-bottom:0}
 #combatantsGrid .log-area{margin-top:3px;padding:3px 6px}
@@ -940,6 +940,35 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 #combatantsGrid .spell-slots{gap:4px 7px;padding:3px 6px;margin-top:2px}
 </style>
 <link rel="stylesheet" href="hero-card.css?v=4">
+<style>
+#combatantsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+#combatantsGrid>.combat-card{width:100%!important;max-width:none!important}
+#combatantsGrid .conditions-list,#combatantsGrid .spell-slots,#combatantsGrid .log-area{max-height:none!important;height:auto!important;overflow:visible!important}
+#combatantsGrid .hero-condition-icons{flex-wrap:wrap}
+#combatantsGrid .dmg-quick{width:90px;min-width:0}
+#combatantsGrid .hp-panel{justify-content:space-between}
+@container(max-width:650px){#combatantsGrid{grid-template-columns:minmax(0,1fr)!important}}
+#damageTable{margin:auto;width:min(690px,96vw);max-height:92dvh;background:#151927;color:#f5efff;border:1px solid #62537b;border-radius:20px;padding:0;box-shadow:0 20px 70px #0009;color-scheme:dark;font:14px system-ui}
+#damageTable::backdrop{background:#090712b8}
+#damageTable form{display:flex;flex-direction:column;max-height:90dvh}
+#damageTable :is(header,section,footer){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px}
+#damageTable header,#damageTable footer{justify-content:space-between;background:#21253a}
+#damageTable strong{font-size:18px}
+#damageTable :is(input,button){border:1px solid #48455e;border-radius:8px;padding:7px;background:#282c40;color:inherit;font:inherit;cursor:pointer}
+#damageTable input{width:64px;text-align:center;appearance:textfield;cursor:text;background:#0f1320}
+#damageTable input::-webkit-inner-spin-button{appearance:none}
+#damageTable button:hover{border-color:#b9a2ff}
+#damageTable :is([aria-pressed=true],[type=submit]){background:#7047ac;border-color:#ac86eb}
+#damageTable button:disabled{opacity:.45}
+#damageTable .targets{overflow:auto;scrollbar-color:#775896 transparent;padding:0 14px}
+#damageTable .target{display:grid;grid-template-columns:minmax(0,1fr) 68px auto 58px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #ffffff14}
+#damageTable .who{text-align:left;background:none;border:none;overflow-wrap:anywhere}
+#damageTable small{display:block;color:#aab8ca}
+#damageTable .modes{display:flex;gap:3px}
+#damageTable .modes button{min-width:34px}
+#damageTable output{text-align:right;color:#ffa5a8;font-weight:700}
+@media(max-width:570px){#damageTable .target{grid-template-columns:1fr 68px 58px}#damageTable .modes{grid-column:1/-1;grid-row:2}#damageTable .modes button{flex:1}}
+</style>
 </head>
 <body>
 
@@ -2639,24 +2668,76 @@ function findSpellById(id) {
     }
     function applyDamage(c, dmg, defer=false) {
         dmg=Math.max(0,Math.floor(Number(dmg)||0));if(!dmg)return;
-        let remaining=dmg;
+        const record=msg=>addLog(c,msg,true);let remaining=dmg;
         if(StrahdBossRules.isStrahd(c))remaining=StrahdBossRules.absorb(c,remaining).remaining;
         const concentrationDamage=remaining;
-        if(c.tempHp>0){const before=c.tempHp;const absorb=Math.min(c.tempHp,remaining);c.tempHp-=absorb;remaining-=absorb;StrahdCampaign.onTempDamage(c,before,c.tempHp);addLog(c,`🛡️ Врем.ХП поглотило ${absorb}`);}
+        if(c.tempHp>0){const before=c.tempHp;const absorb=Math.min(c.tempHp,remaining);c.tempHp-=absorb;remaining-=absorb;StrahdCampaign.onTempDamage(c,before,c.tempHp);record(`🛡️ Врем.ХП поглотило ${absorb}`);}
         if(remaining>0)c.currentHp=Math.max(0,c.currentHp-remaining);
         if(concentrationDamage>0&&c.conditions.has('Концентрация')){
-            if(c.currentHp===0){SpellEffects.endConcentration(combatants,c);c.concentrationChecks=[];addLog(c,'Концентрация завершена: 0 ХП');}
+            if(c.currentHp===0){SpellEffects.endConcentration(combatants,c);c.concentrationChecks=[];record('Концентрация завершена: 0 ХП');}
             else{c.concentrationChecks||=[];c.concentrationChecks.push({damage:concentrationDamage,dc:Math.max(10,Math.floor(concentrationDamage/2))});}
         }
-        addLog(c,`Урон ${dmg} → ❤️ ${c.currentHp}/${c.maxHp}`);
+        record(`Урон ${dmg} → ❤️ ${c.currentHp}/${c.maxHp}`);
         if(!defer){renderCombat();saveCurrentStateToSession();}
     }
-    function updateBatchPanel(){
-let panel=document.getElementById('batchDamagePanel');
-if(!panel){panel=document.createElement('form');panel.id='batchDamagePanel';panel.innerHTML='<div class="batch-heading"><span class="batch-symbol" aria-hidden="true">⚔</span><div><strong class="batch-count"></strong><small>Групповое действие</small></div></div><div class="batch-controls"><label>Урон каждому<input name="damage" type="number" min="1" max="99999" step="1" required placeholder="0" aria-label="Общий урон"></label><button type="submit" class="batch-apply">Нанести урон</button><button type="button" class="batch-clear" aria-label="Снять выбор со всех существ" title="Снять выбор">✕</button></div><small class="batch-note">Временные ХП и концентрация учитываются. Сопротивления — вручную.</small>';document.getElementById('combatantsGrid').before(panel);panel.onsubmit=e=>{e.preventDefault();const damage=Number(panel.elements.damage.value);if(!Number.isInteger(damage)||damage<1||damage>99999)return;flushCombatHistory();for(const c of combatants)if(selectedCombatants.has(c.id))applyDamage(c,damage,true);renderCombat();saveCurrentStateToSession();};panel.querySelector('.batch-clear').onclick=()=>{selectedCombatants.clear();renderCombat();};}
-panel.hidden=!selectedCombatants.size;panel.querySelector('.batch-count').textContent='Выбрано: '+selectedCombatants.size;
+function openBatchDamage(first){
+ const dlg=document.createElement('dialog');
+ dlg.id='damageTable';
+ dlg.setAttribute('aria-label','Массовый урон');
+ const modes=[['—',0],['¼',.25],['½',.5],['Полный',1],['×2',2]];
+ const buttons=modes.map(([label,k])=>`<button type="button" data-scale="${k}" title="${k?label:'Без урона'}">${label}</button>`).join('');
+ dlg.innerHTML=`<form>
+ <header><strong>Массовый урон</strong><button type="button" data-close aria-label="Закрыть">×</button></header>
+ <section><label>Общий урон <input name="base" type="number" min="0" max="99999" placeholder="0" inputmode="numeric"></label>
+ <button type="button" data-all="1">Всем полный</button><button type="button" data-all=".5">Всем ½</button><button type="button" data-all="0">Снять выбор</button></section>
+ <div class="targets">${combatants.map((c,i)=>`<div class="target" data-i="${i}" data-k="${c.id===first?1:0}">
+ <button type="button" class="who">${escapeHtml(CombatLabels.label(c))}<small>♥ ${c.currentHp}/${c.maxHp}${c.tempHp?' +'+c.tempHp:''}</small></button>
+ <input aria-label="Урон: ${escapeHtml(c.name)}" type="number" min="0" max="99999" inputmode="numeric">
+ <div class="modes">${buttons}</div><output></output></div>`).join('')}</div>
+ <footer><span></span><button type="submit">Нанести урон</button></footer></form>`;
+ document.body.append(dlg);
+ const form=dlg.querySelector('form'),rows=[...dlg.querySelectorAll('.target')],base=form.elements.base;
+ const damage=r=>Math.floor(Number(r.querySelector('input').value||base.value)*Number(r.dataset.k));
+ function update(){
+  let count=0;
+  for(const row of rows){
+   row.querySelector('input').placeholder=base.value||'0';
+   for(const b of row.querySelectorAll('[data-scale]'))b.setAttribute('aria-pressed',Number(b.dataset.scale)===Number(row.dataset.k));
+   const amount=damage(row);if(amount>0)count++;
+   row.querySelector('output').textContent=amount?'−'+amount:'—';
+  }
+  dlg.querySelector('footer span').textContent='Получат урон: '+count;
+  dlg.querySelector('[type=submit]').disabled=!count;
+ }
+ form.oninput=e=>{
+  const row=e.target.closest('.target');
+  if(row&&row.dataset.k==='0'&&e.target.value)row.dataset.k='1';
+  update();
+ };
+ form.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close'))return dlg.close();
+  if(b.dataset.all)for(const r of rows)r.dataset.k=b.dataset.all;
+  const r=b.closest('.target');
+  if(r)r.dataset.k=b.dataset.scale??(Number(r.dataset.k)?'0':'1');
+  update();
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const hits=rows.map(r=>[combatants[r.dataset.i],damage(r)]).filter(([,n])=>n>0);
+  if(!hits.length)return;
+  flushCombatHistory();
+  for(const [c,n] of hits)applyDamage(c,n,true);
+  dlg.close();renderCombat();saveCurrentStateToSession();
+ };
+ dlg.onclose=()=>dlg.remove();
+ dlg.onkeydown=e=>e.stopPropagation();
+ update();dlg.showModal();base.focus();
 }
-document.addEventListener('change',e=>{if(!e.target.matches('.combat-select'))return;const id=Number(e.target.dataset.id);if(e.target.checked)selectedCombatants.add(id);else selectedCombatants.delete(id);e.target.closest('.combat-card').classList.toggle('batch-selected',e.target.checked);updateBatchPanel();});
+document.addEventListener('change',e=>{
+ if(!e.target.matches('.combat-select'))return;
+ e.target.checked=false;openBatchDamage(Number(e.target.dataset.id));
+});
 document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');if(!b)return;const c=combatants.find(c=>c.id===Number(b.dataset.id));if(!c||!c.isMonster)return;c.isAlly=!c.isAlly;addLog(c,c.isAlly?'⚑ Стал союзником':'⚑ Стал врагом');renderCombat();saveCurrentStateToSession();});
     function resolveConcentration(c,passed){
         const check=c.concentrationChecks?.shift();if(!check)return;
@@ -2729,7 +2810,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     function prevTurn(){stepCombatTurn(-1);}
     function resetRound() { currentRound = 0; document.getElementById('roundNumberTop').innerText = currentRound; addLog(combatants[0] || {log:[]}, `🌀 Раунд сброшен на 0`); renderCombat(); saveCurrentStateToSession(); }
     function scrollToCurrentTurn() { setTimeout(() => { const currentCard = document.querySelector(`.combat-card.current-turn-hero, .combat-card.current-turn-monster`); if (currentCard) currentCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
-    function addLog(c, msg) { if (!c) return; if (!c.log) c.log = []; c.log.unshift(`🕒 ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})} ${msg}`); if (c.log.length > 3) c.log.pop(); renderCombat(); saveCurrentStateToSession(); }
+    function addLog(c, msg, defer=false) { if (!c) return; if (!c.log) c.log = []; c.log.unshift(`🕒 ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})} ${msg}`); if (c.log.length > 3) c.log.pop(); if(defer)return; renderCombat(); saveCurrentStateToSession(); }
 
     let dragSrcId = null;
     function attachDragEvents(card, id) {
@@ -2926,7 +3007,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         HagCoven.sync(combatants);
         const grid = document.getElementById('combatantsGrid');
         for(const id of selectedCombatants)if(!combatants.some(c=>c.id===id))selectedCombatants.delete(id);
-        updateBatchPanel();
+
         SpellEffects.advance(combatants,currentRound);
         if (!combatants.length) { PlayerDisplay.publish(combatants,currentTurnIndex,currentRound);grid.innerHTML = '<div style="padding:60px;text-align:center;"><i class="fa-solid fa-user-plus"></i> Добавьте героев или монстров из бестиария</div>'; return; }
         SpellEffects.advance(combatants,currentRound);
