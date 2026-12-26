@@ -1003,6 +1003,15 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
       <label>Источник<select id="monsterSourceFilter"></select></label><label>Группа<select id="folderSelect"></select></label>
     </div><div class="catalogue-tools"><span id="monsterResultCount" aria-live="polite"></span><button id="resetBestiaryFilters" type="button">Сбросить</button></div>
     <div id="monsterList" style="flex:1; overflow-y:auto;"></div>
+    <details id="npcImport" style="margin-top:8px;color:#dac4f4;font-size:13px">
+      <summary style="cursor:pointer;padding:8px">Импорт существ из JSON</summary>
+      <label>Папка <input id="npcFolder" list="npcFolders" maxlength="70" value="Астральный экспресс" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;background:#231d30;color:inherit;border:1px solid #735589"></label>
+      <datalist id="npcFolders"></datalist>
+      <button class="btn" id="npcChoose" disabled>Выбрать JSON</button>
+      <input id="npcFiles" type="file" accept=".json,application/json" multiple hidden>
+      <a style="color:#d2affe" href="foundry-export-npcs.js" download>Макрос Foundry</a>
+      <div id="npcReport" role="status">Выбери папку или введи новую. Для переноса портретов используй макрос.</div>
+    </details>
     <button id="addCustomMonsterBtn" class="btn" style="margin-top:20px; background:#3e5a48;" data-tooltip="Создать своего монстра"><i class="fa-solid fa-plus fa-icon"></i> Создать монстра</button>
 </div>
 
@@ -1044,6 +1053,7 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 <script src="hag-coven.js?v=rename-1"></script>
 <script src="spell-effects.js?v=coven-5"></script>
 <script src="combat-history.js?v=1"></script>
+<script src="creature-import.js?v=1"></script>
 <script src="monster-builder.js?v=defenses-5"></script>
 <script src="monster-mechanics.js?v=3"></script>
 <script src="strahd-supplements.js?v=3"></script>
@@ -1253,13 +1263,13 @@ async function loadUuidMap() {
 
     // ========== Загрузка бестиария ==========
     function avgFromFormula(formula) {
-        const match = formula?.replace(/\s/g, '').match(/(\d+)d(\d+)(?:\+(\d+))?/i);
+        const match = formula?.replace(/\s/g, '').match(/(\d+)d(\d+)([+-]\d+)?/i);
         if (match) return Math.floor(parseInt(match[1]) * ((parseInt(match[2]) + 1) / 2) + (match[3] ? parseInt(match[3]) : 0));
         return parseInt(formula) || 30;
     }
     function rollHP(formula) {
         if (!formula) return { total: 24, rolls: [], formula };
-        const match = formula.replace(/\s/g, '').match(/(\d+)d(\d+)(?:\+(\d+))?/i);
+        const match = formula.replace(/\s/g, '').match(/(\d+)d(\d+)([+-]\d+)?/i);
         if (!match) return { total: parseInt(formula) || 24, rolls: [], formula };
         let total = match[3] ? parseInt(match[3]) : 0;
         let rolls = [];
@@ -1381,7 +1391,7 @@ function getFolderPlainName(type) {
     function normalizeBestiaryFolders(){
         const aliases={humanoid:'Гуманоиды',гуманоид:'Гуманоиды',гуманоиды:'Гуманоиды',undead:'Нежить',нежить:'Нежить',construct:'Конструкты',конструкция:'Конструкты',конструкт:'Конструкты',конструкты:'Конструкты',beast:'Звери',животное:'Звери',зверь:'Звери',звери:'Звери',dragon:'Драконы',дракон:'Драконы',драконы:'Драконы',plant:'Растения',растение:'Растения',растения:'Растения',giant:'Великаны',великан:'Великаны',великаны:'Великаны',fiend:'Исчадия',исчадие:'Исчадия',исчадия:'Исчадия',aberration:'Ужасы',аберрация:'Ужасы',ужасы:'Ужасы',monstrosity:'Чудовища',монстр:'Чудовища',чудовище:'Чудовища',чудовища:'Чудовища',celestial:'Небожители',небожитель:'Небожители',небожители:'Небожители',fey:'Феи',фея:'Феи',феи:'Феи',elemental:'Элементали',элементаль:'Элементали',элементали:'Элементали',ooze:'Слизи',слизь:'Слизи',слизи:'Слизи'};
         for(const m of monstersLibrary){
-            if(m.folder==='Свои монстры')continue;
+            if(m.folder==='Свои монстры'||fullMonstersMap.get(m.name.toLowerCase())?.importFolder)continue;
             const folder=String(m.folder||'').trim().toLowerCase(),full=fullMonstersMap.get(m.name.toLowerCase());
             const type=normalizeMonsterInlineText(full?.type).toLowerCase().trim();
             m.folder=aliases[folder]||aliases[type]||'Без категории';
@@ -1389,7 +1399,8 @@ function getFolderPlainName(type) {
     }
     function initFilters() {
         normalizeBestiaryFolders();
-        fillCatalogueFilter('folderSelect',monstersLibrary.map(m=>m.folder),'Все группы');
+        fillCatalogueFilter('folderSelect',[CreatureImport.defaults,...monstersLibrary.map(m=>m.folder)],'Все группы');
+        document.getElementById('npcFolders').replaceChildren(...Array.from(document.getElementById('folderSelect').options).slice(1).map(o=>new Option(o.text,o.value)));
         fillCatalogueFilter('crFilter',monstersLibrary.map(m=>m.cr),'Любая опасность',x=>'CR '+x);
         const data=monstersLibrary.map(monsterFilterData);
         for(const [id,key,title] of [['monsterTypeFilter','type','Все виды'],['monsterSizeFilter','size','Все размеры'],['monsterAlignmentFilter','alignment','Любое мировоззрение'],['monsterSourceFilter','source','Все источники']])fillCatalogueFilter(id,data.map(m=>m[key]),title,key==='source'?x=>sourceTitles[x]||x:x=>x);
@@ -1429,14 +1440,16 @@ function getFolderPlainName(type) {
             });
             container.innerHTML = html || '<div style="padding:20px">Нет существ</div>';
         } else {
-            const groups = {};
+            const groups = Object.create(null);
+            groups[CreatureImport.defaults]=[];
             filtered.forEach(m => { if(!groups[m.folder]) groups[m.folder]=[]; groups[m.folder].push(m); });
             let html = '';
             for(let f of Object.keys(groups)) {
-                const folderId = makeFolderId(f);
-                const headerWithIcon = plainToFolderHtml[f] || f;
+                const folderId = 'npc-group-'+Object.keys(groups).indexOf(f);
+                const headerWithIcon = Object.hasOwn(plainToFolderHtml,f)?plainToFolderHtml[f]:escapeHtml(f);
                 html += `<div class="folder-header" data-folder-id="${folderId}">${headerWithIcon} (${groups[f].length})</div>`;
                 html += `<div class="folder-content collapsed" id="${folderId}">`;
+                if(!groups[f].length)html+='<div style="padding:12px">Пока пусто. Выбери «Импорт существ из JSON» ниже.</div>';
                 groups[f].forEach(m => {
                     html += `<div class="monster-item">
                                 <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:0.7rem;">КД ${m.ac} ❤️ ${m.hpAvg} <i class="fa-solid fa-dice-d20"></i>+${m.initBonus} | CR ${m.cr??'—'}</span></div>
@@ -3184,7 +3197,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     document.getElementById('helpBtn').onclick = () => document.getElementById('helpModal').style.display = 'flex';
     function registerCustomMonster(full){
         fullMonstersMap.set(full.name.toLowerCase(),full);
-        const row={name:full.name,ac:full.ac,hpFormula:full.hpFormula,hpAvg:avgFromFormula(full.hpFormula),initBonus:full.initBonus,folder:'Свои монстры',cr:full.cr};
+        const row={name:full.name,ac:full.ac,hpFormula:full.hpFormula,hpAvg:avgFromFormula(full.hpFormula),initBonus:full.initBonus,folder:full.importFolder||'Свои монстры',cr:full.cr};
         const index=monstersLibrary.findIndex(m=>m.name===full.name);if(index<0)monstersLibrary.push(row);else monstersLibrary[index]=row;
     }
     function loadSavedCustomMonsters(){
@@ -3222,6 +3235,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             sessions=restored.sessions;loadSession(restored.currentSession);initFilters();renderBestiary();if(full&&typeof full.settings?.dnd_audio_settings_v1==='string'){const incoming=JSON.parse(full.settings.dnd_audio_settings_v1),existing=JSON.parse(localStorage.getItem('dnd_audio_settings_v1')||'{}');localStorage.setItem('dnd_audio_settings_v1',JSON.stringify({...incoming,...existing,folders:[...new Set([...(incoming.folders||[]),...(existing.folders||[])])],gains:{...incoming.gains,...existing.gains},loops:{...incoming.loops,...existing.loops}}));}status.textContent=full?'Кампании и аудиобаза восстановлены. Прежние данные сохранены. Обнови страницу для загрузки музыки в плеер.':'Кампании восстановлены. Прежние сохранения оставлены.';
         }catch(error){status.textContent='Не удалось восстановить: '+error.message;}finally{e.target.value='';}
     };
+    const npcFiles=document.getElementById('npcFiles'),npcReport=document.getElementById('npcReport');
+    document.getElementById('npcChoose').onclick=()=>npcFiles.click();
+    npcFiles.onchange=async()=>{
+        const folder=document.getElementById('npcFolder').value.trim(),batch=[];
+        try{
+            if(!folder||folder==='all'||/[<>&"']/.test(folder))throw Error('Укажи название папки без специальных символов.');
+            for(const file of npcFiles.files)batch.push(...CreatureImport.parse(JSON.parse(await file.text()),folder));
+            if(!batch.length)return;
+            const occupied=new Set([...fullMonstersMap.keys(),...monstersLibrary.map(m=>m.name.toLowerCase())]);
+            for(const m of batch){
+                const base=m.name;let i=1;
+                while(occupied.has(m.name.toLowerCase()))m.name=base+' · '+folder+' '+i++;
+                occupied.add(m.name.toLowerCase());
+            }
+            const key='dnd_custom_monsters_v1',saved=JSON.parse(localStorage.getItem(key)||'[]');
+            localStorage.setItem(key,JSON.stringify([...saved,...batch]));
+            batch.forEach(registerCustomMonster);initFilters();
+            document.getElementById('resetBestiaryFilters').click();
+            document.getElementById('folderSelect').value=folder;renderBestiary();
+            npcReport.textContent='Добавлено: '+batch.length+' · Без портрета: '+batch.filter(m=>!m.image).length+'. Сохранено в этом браузере.';
+        }catch(error){npcReport.textContent=error.name==='QuotaExceededError'?'Недостаточно места. Импорт отменён. Попробуй меньше файлов или уменьши картинки.':error.message;}
+        finally{npcFiles.value='';}
+    };
     document.getElementById('addCustomMonsterBtn').onclick=()=>openCustomMonsterBuilder();
             // ========== Функция для коррекции sticky-позиции toolbar ==========
     function adjustMobileSticky() {
@@ -3258,7 +3294,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             status.innerHTML='<summary>Допматериалы Страда · '+(report.records.length+campaignRecords.length)+' существ</summary><p>ЛБ, LBH и Van Richten. Источники и страницы указаны в подробной информации.</p>'+(report.missing.length?'<p>Не найдены в базе: '+report.missing.map(r=>escapeHtml(r.baseName)).join(', ')+'</p>':'')+(report.unreadable.length?'<p>Не прочитан незавершённый файл «Врата Тсоленки» (.opdownload).</p>':'');
             document.querySelector('.catalogue-tools').after(status);
         }catch(error){console.error('Допматериалы Страда:',error);const status=document.createElement('p');status.textContent='Не удалось загрузить допматериалы Страда. Обнови страницу для повтора.';document.querySelector('.catalogue-tools').after(status);}
-        monstersReady=true;loadSavedCustomMonsters();initFilters();renderBestiary();document.getElementById('addCustomMonsterBtn').disabled=false;
+        try{
+            const response=await fetch('data/kikimor-vnae/creatures.json?v=1');
+            if(!response.ok)throw Error('HTTP '+response.status);
+            const {actors,images}=await response.json();
+            for(const m of actors){
+                m.image=images[m.imageIndex]||'images/едяной_мефит___Ice_Mephit.jpg';
+                if(fullMonstersMap.has(m.name.toLowerCase())||monstersLibrary.some(r=>r.name.toLowerCase()===m.name.toLowerCase())){
+                    const [ru,en]=m.name.split(' / ');
+                    m.name=ru+' · Экспресс'+(en?' / '+en:'');
+                }
+                registerCustomMonster(m);
+            }
+        }catch(error){npcReport.textContent='Не удалось загрузить Астральный экспресс: '+error.message;}
+        monstersReady=true;loadSavedCustomMonsters();document.getElementById('npcChoose').disabled=false;initFilters();renderBestiary();document.getElementById('addCustomMonsterBtn').disabled=false;
         renderCombat();saveCurrentStateToSession();
         adjustMobileSticky();
         adjustTopBarOffset();
