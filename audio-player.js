@@ -22,13 +22,68 @@ async function advanceAfterEnd(entry){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingNext){const id=pendingNext;pendingNext=null;const row=rows.find(r=>r.id===id);if(row)mixer.toggle(row).catch(()=>{pendingNext=id;});}});
 function save(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{status.textContent='Не удалось сохранить настройки плеера.';}}
 function transaction(mode,fn){return new Promise((resolve,reject)=>{const t=db.transaction('tracks',mode);let result;try{result=fn(t.objectStore('tracks'));}catch(e){reject(e);return;}t.oncomplete=()=>resolve(result?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Сохранение отменено'));});}
-async function load(){rows=await transaction('readonly',s=>s.getAll());render();}
+async function load(){rows=await transaction('readonly',s=>s.getAll());const rank=new Map((prefs.trackOrder||[]).map((id,i)=>[id,i]));rows.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));render();}
 let builtinPromise=null;
 async function ensureSounds(){if(!db||builtinPromise)return builtinPromise;builtinPromise=(async()=>{try{const response=await fetch('audio/sounds/manifest.json?v=2');if(!response.ok)throw Error('manifest');const manifest=await response.json();await AudioDefaults.reconcile(manifest,rows,track=>transaction('readwrite',s=>s.put(track)));const imported=new Set(prefs.builtinSoundIds||[]);status.textContent='Подготовка встроенных звуков…';const count=await AudioDefaults.install(manifest,rows.map(r=>r.id),imported,async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.blob();},track=>transaction('readwrite',s=>s.put(track)),id=>{imported.add(id);prefs.builtinSoundIds=[...imported];save();});await load();status.textContent=count?'Добавлено звуков: '+count+'. Все они во вкладке «Звуки».':'Встроенная библиотека звуков готова.';}catch{await load();status.textContent='Не все встроенные звуки скачались. Открой вкладку «Звуки» ещё раз для повтора.';builtinPromise=null;}})();return builtinPromise;}
 const searchText=s=>String(s??'').normalize('NFKC').toLocaleLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 const archiveFolder='Архив · короткие эффекты';const trackFolder=r=>r.builtinArchived?archiveFolder:r.folder;
 const filtered=(channel=kind,allKinds=false)=>{const text=searchText(query);return rows.filter(r=>(allKinds&&text||r.kind===channel)&&(!r.builtinArchived||folder===archiveFolder)&&(text||!folder||trackFolder(r)===folder)&&text.split(' ').every(word=>searchText(r.name).includes(word)));};
-function render(){const folders=[...new Set([...prefs.folders,...rows.filter(r=>r.kind===kind).map(trackFolder)])];$('.audio-folder').innerHTML='<option value="">Все папки</option>'+folders.map(f=>`<option ${folder===f?'selected':''}>${esc(f)}</option>`).join('');shell.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));$('.audio-tracks').innerHTML=filtered(kind,true).map(r=>`<div class="audio-track" data-track="${r.id}"><button data-play="${r.id}" aria-label="Воспроизведение или пауза: ${esc(r.name)}">▶</button><button class="audio-track-name" data-select="${r.id}" title="Выбрать для перемотки и настройки"><span>${esc(r.name)}</span><small>${esc(r.folder)} · ${r.kind==='music'?'Музыка':'Звук'}${r.durationSeconds?' · '+Number(r.durationSeconds).toLocaleString('ru-RU',{maximumFractionDigits:1})+' с':''}</small></button><button data-rename="${r.id}" aria-label="Переименовать ${esc(r.name)}" title="Переименовать">✎</button><details class="audio-track-menu"><summary aria-label="Действия с ${esc(r.name)}">⋯</summary><div><select data-move="${r.id}" aria-label="Папка для ${esc(r.name)}">${folders.map(f=>`<option ${r.folder===f?'selected':''}>${esc(f)}</option>`).join('')}</select><button data-delete="${r.id}">Удалить файл</button></div></details>${editing===r.id?`<form class="audio-rename-form" data-edit="${r.id}"><input aria-label="Новое название" value="${esc(r.name)}" maxlength="200" required><button>Сохранить</button><button type="button" data-cancel-rename>×</button></form>`:''}</div>`).join('')||'<div class="audio-empty">Ничего не найдено · добавь файлы или измени поиск</div>';refreshPlayback();fitPanel();}
+function moveTrack(id,target,after){
+ const visible=filtered(kind,true),ids=new Set(visible.map(r=>r.id));
+ const from=visible.findIndex(r=>r.id===id);
+ if(from<0||id===target||!ids.has(target))return;
+ const [track]=visible.splice(from,1);
+ visible.splice(visible.findIndex(r=>r.id===target)+Number(after),0,track);
+ let i=0;
+ rows=rows.map(r=>ids.has(r.id)?visible[i++]:r);
+ prefs.trackOrder=rows.map(r=>r.id);
+ save();
+}
+const library=$('.audio-tracks');
+library.addEventListener('pointerdown',e=>{
+ const name=e.target.closest('.audio-track-name');
+ if(!name||!e.isPrimary||e.button!==0||editing)return;
+ if(e.pointerType!=='mouse'&&!e.target.closest('.track-grip'))return;
+ const source=name.closest('[data-track]'),id=e.pointerId;
+ let y=e.clientY,active=false,frame,mark,after;
+ const clear=()=>{if(mark)mark.style.boxShadow='';mark=null;};
+ function draw(){
+  if(!source.isConnected)return finish(false);
+  const box=library.getBoundingClientRect();
+  if(y<box.top+24)library.scrollTop-=6;
+  else if(y>box.bottom-24)library.scrollTop+=6;
+  clear();
+  const hit=document.elementFromPoint(box.left+box.width/2,Math.max(box.top+4,Math.min(box.bottom-4,y)))?.closest('[data-track]');
+  if(hit&&hit!==source&&library.contains(hit)){
+   mark=hit;
+   const rect=hit.getBoundingClientRect();
+   after=y>rect.top+rect.height/2;
+   mark.style.boxShadow=after?'inset 0 -3px #cf96ff':'inset 0 3px #cf96ff';
+  }
+  frame=requestAnimationFrame(draw);
+ }
+ function move(ev){if(ev.pointerId===id)y=ev.clientY;}
+ function end(ev){if(ev.pointerId===id)finish(ev.type==='pointerup');}
+ function finish(commit){
+  clearTimeout(timer);cancelAnimationFrame(frame);
+  name.removeEventListener('pointermove',move);
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])name.removeEventListener(type,end);
+  if(!active)return;
+  source.style.background='';name.style.cursor='grab';
+  if(commit&&mark){
+   moveTrack(source.dataset.track,mark.dataset.track,after);
+   const scroll=library.scrollTop;render();library.scrollTop=scroll;
+  }
+  clear();
+ }
+ name.setPointerCapture(id);
+ name.addEventListener('pointermove',move);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])name.addEventListener(type,end);
+ const timer=setTimeout(()=>{
+  active=true;source.style.background='#7946a766';name.style.cursor='grabbing';draw();
+ },230);
+});
+function render(){const folders=[...new Set([...prefs.folders,...rows.filter(r=>r.kind===kind).map(trackFolder)])];$('.audio-folder').innerHTML='<option value="">Все папки</option>'+folders.map(f=>`<option ${folder===f?'selected':''}>${esc(f)}</option>`).join('');shell.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));$('.audio-tracks').innerHTML=filtered(kind,true).map(r=>`<div class="audio-track" data-track="${r.id}"><button data-play="${r.id}" aria-label="Воспроизведение или пауза: ${esc(r.name)}">▶</button><button class="audio-track-name" data-select="${r.id}" style="cursor:grab;user-select:none" title="Удерживай и перетащи для смены порядка"><i class="track-grip" aria-hidden="true" style="float:left;touch-action:none;font:18px/30px system-ui;color:#b292cc;padding-right:6px">⠿</i><span>${esc(r.name)}</span><small>${esc(r.folder)} · ${r.kind==='music'?'Музыка':'Звук'}${r.durationSeconds?' · '+Number(r.durationSeconds).toLocaleString('ru-RU',{maximumFractionDigits:1})+' с':''}</small></button><button data-rename="${r.id}" aria-label="Переименовать ${esc(r.name)}" title="Переименовать">✎</button><details class="audio-track-menu"><summary aria-label="Действия с ${esc(r.name)}">⋯</summary><div><select data-move="${r.id}" aria-label="Папка для ${esc(r.name)}">${folders.map(f=>`<option ${r.folder===f?'selected':''}>${esc(f)}</option>`).join('')}</select><button data-delete="${r.id}">Удалить файл</button></div></details>${editing===r.id?`<form class="audio-rename-form" data-edit="${r.id}"><input aria-label="Новое название" value="${esc(r.name)}" maxlength="200" required><button>Сохранить</button><button type="button" data-cancel-rename>×</button></form>`:''}</div>`).join('')||'<div class="audio-empty">Ничего не найдено · добавь файлы или измени поиск</div>';refreshPlayback();fitPanel();}
 function select(id){const r=rows.find(r=>r.id===id);if(!r)return;kind=r.kind;selected[kind]=id;refreshPlayback();}
 async function play(id,layer=false){const r=rows.find(r=>r.id===id);if(!r)return;selected[r.kind]=id;kind=r.kind;if(r.kind==='music'&&!layer)musicQueueFolder=folder||r.folder||'Общее';try{await mixer.toggle(r,{layer});status.textContent='Из библиотеки музыка переключается; кнопки в миксе включают файлы вместе.';}catch{status.textContent='Файл не поддерживается браузером или воспроизведение заблокировано.';}refreshPlayback();}
 function step(direction,channel=kind){const current=rows.find(r=>r.id===selected[channel]);const queueFolder=folder||musicQueueFolder||current?.folder||'Общее';const list=channel==='music'?rows.filter(r=>r.kind==='music'&&(r.folder||'Общее')===queueFolder):filtered(channel);if(!list.length)return;const id=selected[channel];let i=list.findIndex(r=>r.id===id);if(i<0)i=direction>0?-1:0;const next=list[(i+direction+list.length)%list.length];if(next.id===id){const e=mixer.entries.get(id);if(e){e.audio.currentTime=0;if(e.audio.paused)play(id);}return;}mixer.remove(id);selected[channel]=next.id;const entry=mixer.entries.get(next.id);if(entry&&!entry.audio.paused){refreshPlayback();return;}play(next.id);}
