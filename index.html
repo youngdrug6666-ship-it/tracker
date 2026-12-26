@@ -942,6 +942,16 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 <link rel="stylesheet" href="hero-card.css?v=4">
 <style>
 #combatantsGrid{gap:13px!important}
+@container(min-width:1301px){
+ #combatantsGrid .hero-stat-summary{margin:1px 0;padding:2px;background:#060811a8}
+ #combatantsGrid .hero-stat-summary span{font-size:10px;color:#dce4f2}
+ #combatantsGrid .hero-stat-summary b{font-size:12px}
+ #combatantsGrid .hero-quick button,#combatantsGrid .log-area,#combatantsGrid .card-senses :is(span,button){font-size:11px}
+ #combatantsGrid .name-input{font-size:14px}
+ #combatantsGrid .race-class{font-size:12px}
+ #combatantsGrid>.combat-card>.card-content{gap:2px}
+ #combatantsGrid .active-conditions:empty{display:none}
+}
 #combatantsGrid>.combat-card{zoom:var(--combat-fit,1)}
 #combatantsGrid .hero-condition-icons .cond-item{width:23px;height:23px}
 #combatantsGrid .log-area:empty{display:none}
@@ -3419,7 +3429,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
    let scale=1;
    if(columns===4 && cards.length){
      const top=grid.getBoundingClientRect().top+window.scrollY;
-     const room=(window.innerHeight-top-38)/2;
+     const room=(window.innerHeight-top-38)/Math.ceil(cards.length/columns);
      const tallest=Math.max(...cards.map(card=>card.offsetHeight));
      scale=Math.min(1,Math.max(.68,Math.floor(100*room/tallest)/100));
    }
