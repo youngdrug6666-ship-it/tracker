@@ -1,0 +1,1221 @@
+[
+  {
+    "ac": 12,
+    "hp": "11 (2к8+2)",
+    "hpFormula": "2d8+2",
+    "fixedHp": 11,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 1,
+    "stats": {
+      "str": {
+        "score": 12,
+        "mod": 1
+      },
+      "dex": {
+        "score": 12,
+        "mod": 1
+      },
+      "con": {
+        "score": 13,
+        "mod": 1
+      },
+      "int": {
+        "score": 4,
+        "mod": -3
+      },
+      "wis": {
+        "score": 8,
+        "mod": -1
+      },
+      "cha": {
+        "score": 3,
+        "mod": -4
+      }
+    },
+    "cr": 0.25,
+    "type": "plant",
+    "size": "med",
+    "alignment": "нейтрально-злое",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Удар обручем",
+        "description": "Рукопашная атака оружием: +3 к попаданию, досягаемость 5 фт., одна цель. Попадание: 6 (2к4+1) колющего урона."
+      },
+      {
+        "name": "Град щепок",
+        "description": "Дальнобойная атака оружием: +3 к попаданию, дистанция 30/60 фт., одна цель. Попадание: 8 (2к6+1) колющего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слепа вне этого радиуса. Пассивное Восприятие 9",
+    "languages": "понимает Общий, не говорит",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "ослепление, оглохший",
+    "name": "Ожившая бочка",
+    "description": "У ворот. Катится к ближайшему противнику. Удар обручем или залп щепок.",
+    "image": "data/belozvon/barrel.svg"
+  },
+  {
+    "ac": 12,
+    "hp": "11 (2к8+2)",
+    "hpFormula": "2d8+2",
+    "fixedHp": 11,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 1,
+    "stats": {
+      "str": {
+        "score": 12,
+        "mod": 1
+      },
+      "dex": {
+        "score": 12,
+        "mod": 1
+      },
+      "con": {
+        "score": 13,
+        "mod": 1
+      },
+      "int": {
+        "score": 4,
+        "mod": -3
+      },
+      "wis": {
+        "score": 8,
+        "mod": -1
+      },
+      "cha": {
+        "score": 3,
+        "mod": -4
+      }
+    },
+    "cr": 0.25,
+    "type": "plant",
+    "size": "med",
+    "alignment": "нейтрально-злое",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Удар крышкой",
+        "description": "Рукопашная атака оружием: +3 к попаданию, досягаемость 5 фт., одна цель. Попадание: 6 (2к4+1) колющего урона."
+      },
+      {
+        "name": "Залп гвоздей",
+        "description": "Дальнобойная атака оружием: +3 к попаданию, дистанция 30/60 фт., одна цель. Попадание: 8 (2к6+1) колющего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слепа вне этого радиуса. Пассивное Восприятие 9",
+    "languages": "понимает Общий, не говорит",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "ослепление, оглохший",
+    "name": "Оживший сундук",
+    "description": "У ворот. Щёлкает крышкой и выплёвывает гвозди.",
+    "image": "data/belozvon/chest.svg"
+  },
+  {
+    "ac": 12,
+    "hp": "11 (2к8+2)",
+    "hpFormula": "2d8+2",
+    "fixedHp": 11,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 1,
+    "stats": {
+      "str": {
+        "score": 12,
+        "mod": 1
+      },
+      "dex": {
+        "score": 12,
+        "mod": 1
+      },
+      "con": {
+        "score": 13,
+        "mod": 1
+      },
+      "int": {
+        "score": 4,
+        "mod": -3
+      },
+      "wis": {
+        "score": 8,
+        "mod": -1
+      },
+      "cha": {
+        "score": 3,
+        "mod": -4
+      }
+    },
+    "cr": 0.25,
+    "type": "plant",
+    "size": "med",
+    "alignment": "нейтрально-злое",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Удар доской",
+        "description": "Рукопашная атака оружием: +3 к попаданию, досягаемость 5 фт., одна цель. Попадание: 6 (2к4+1) колющего урона."
+      },
+      {
+        "name": "Залп гвоздей",
+        "description": "Дальнобойная атака оружием: +3 к попаданию, дистанция 30/60 фт., одна цель. Попадание: 8 (2к6+1) колющего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слепа вне этого радиуса. Пассивное Восприятие 9",
+    "languages": "понимает Общий, не говорит",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "ослепление, оглохший",
+    "name": "Оживший ящик",
+    "description": "У ворот. Держится на расстоянии и стреляет гвоздями.",
+    "image": "data/belozvon/crate.svg"
+  },
+  {
+    "ac": 12,
+    "hp": "11 (2к8+2)",
+    "hpFormula": "2d8+2",
+    "fixedHp": 11,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 1,
+    "stats": {
+      "str": {
+        "score": 12,
+        "mod": 1
+      },
+      "dex": {
+        "score": 12,
+        "mod": 1
+      },
+      "con": {
+        "score": 13,
+        "mod": 1
+      },
+      "int": {
+        "score": 4,
+        "mod": -3
+      },
+      "wis": {
+        "score": 8,
+        "mod": -1
+      },
+      "cha": {
+        "score": 3,
+        "mod": -4
+      }
+    },
+    "cr": 0.25,
+    "type": "plant",
+    "size": "med",
+    "alignment": "нейтрально-злое",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Удар ножкой",
+        "description": "Рукопашная атака оружием: +3 к попаданию, досягаемость 5 фт., одна цель. Попадание: 6 (2к4+1) колющего урона."
+      },
+      {
+        "name": "Град щепок",
+        "description": "Дальнобойная атака оружием: +3 к попаданию, дистанция 30/60 фт., одна цель. Попадание: 8 (2к6+1) колющего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слепа вне этого радиуса. Пассивное Восприятие 9",
+    "languages": "понимает Общий, не говорит",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "ослепление, оглохший",
+    "name": "Оживший стул",
+    "description": "Дополнительный вариант агрессивной мебели. Бьёт ножкой или стреляет щепками.",
+    "image": "data/belozvon/chair.svg"
+  },
+  {
+    "ac": 18,
+    "hp": "33 (6к8+6)",
+    "hpFormula": "6d8+6",
+    "fixedHp": 33,
+    "speed": "25 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 14,
+        "mod": 2
+      },
+      "dex": {
+        "score": 11,
+        "mod": 0
+      },
+      "con": {
+        "score": 13,
+        "mod": 1
+      },
+      "int": {
+        "score": 1,
+        "mod": -5
+      },
+      "wis": {
+        "score": 3,
+        "mod": -4
+      },
+      "cha": {
+        "score": 1,
+        "mod": -5
+      }
+    },
+    "cr": 1,
+    "type": "construct",
+    "size": "med",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Антимагическая восприимчивость",
+        "description": "В поле антимагии недееспособен. При применении Рассеивания магии к стражу он совершает спасбросок Телосложения против СЛ заклинателя; при провале теряет сознание на 1 минуту."
+      },
+      {
+        "name": "Обманчивая внешность",
+        "description": "Пока неподвижен, выглядит как обычный доспех (в данном сюжете — деревянная фигура)."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Мультиатака",
+        "description": "Два удара."
+      },
+      {
+        "name": "Удар",
+        "description": "Рукопашная атака оружием: +4, досягаемость 5 фт., одна цель. Попадание: 5 (1к6+2) дробящего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слеп вне радиуса; пассивное Восприятие 6",
+    "languages": "нет",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "яд, психический",
+    "condition_immunities": "ослепление, очарование, оглохший, истощение, испуг, паралич, окаменение, отравление",
+    "name": "Деревянный страж",
+    "description": "Охраняет проход к алтарю. После снятия звезды может прекратить бой.",
+    "image": "data/belozvon/guardian.svg"
+  },
+  {
+    "ac": 13,
+    "hp": "59 (7к12+14)",
+    "hpFormula": "7d12+14",
+    "fixedHp": 59,
+    "speed": "20 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": -2,
+    "stats": {
+      "str": {
+        "score": 19,
+        "mod": 4
+      },
+      "dex": {
+        "score": 6,
+        "mod": -2
+      },
+      "con": {
+        "score": 15,
+        "mod": 2
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 7,
+        "mod": -2
+      }
+    },
+    "cr": 2,
+    "type": "plant",
+    "size": "huge",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Обманчивая внешность",
+        "description": "Пока неподвижен, выглядит как обычное дерево."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Удар",
+        "description": "Рукопашная атака оружием: +6, досягаемость 10 фт., одна цель. Попадание: 14 (3к6+4) дробящего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "пассивное Восприятие 10",
+    "languages": "один язык, известный создателю; здесь Общий",
+    "damage_vulnerabilities": "огонь",
+    "damage_resistances": "дробящий, колющий (ограничения немагическим уроном нет)",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Корнебород",
+    "description": "Заслоняет алтарь. Занимает 3×3 клетки. Снятие звезды действием в 5 фт. открывает путь к переговорам.",
+    "image": "data/belozvon/elder.svg"
+  },
+  {
+    "ac": 13,
+    "hp": "59 (7к12+14)",
+    "hpFormula": "7d12+14",
+    "fixedHp": 59,
+    "speed": "20 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": -2,
+    "stats": {
+      "str": {
+        "score": 19,
+        "mod": 4
+      },
+      "dex": {
+        "score": 6,
+        "mod": -2
+      },
+      "con": {
+        "score": 15,
+        "mod": 2
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 7,
+        "mod": -2
+      }
+    },
+    "cr": 2,
+    "type": "plant",
+    "size": "huge",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Обманчивая внешность",
+        "description": "Пока неподвижен, выглядит как обычное дерево."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Удар",
+        "description": "Рукопашная атака оружием: +6, досягаемость 10 фт., одна цель. Попадание: 14 (3к6+4) дробящего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "пассивное Восприятие 10",
+    "languages": "один язык, известный создателю; здесь Общий",
+    "damage_vulnerabilities": "огонь",
+    "damage_resistances": "дробящий, колющий (ограничения немагическим уроном нет)",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Пробуждённое дерево Белозвона",
+    "description": "Второй защитник святилища для группы из шести героев.",
+    "image": "data/belozvon/oak.svg"
+  },
+  {
+    "ac": 17,
+    "hp": "17 (5к6)",
+    "hpFormula": "5d6",
+    "fixedHp": 17,
+    "speed": "Полёт 50 фт. (парение), ходьба 0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 2,
+    "stats": {
+      "str": {
+        "score": 12,
+        "mod": 1
+      },
+      "dex": {
+        "score": 15,
+        "mod": 2
+      },
+      "con": {
+        "score": 11,
+        "mod": 0
+      },
+      "int": {
+        "score": 1,
+        "mod": -5
+      },
+      "wis": {
+        "score": 5,
+        "mod": -3
+      },
+      "cha": {
+        "score": 1,
+        "mod": -5
+      }
+    },
+    "cr": 0.25,
+    "type": "construct",
+    "size": "sm",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Антимагическая восприимчивость",
+        "description": "В поле антимагии недееспособен. При Рассеивании магии на резце — спасбросок Телосложения против СЛ заклинателя; при провале без сознания на 1 минуту."
+      },
+      {
+        "name": "Обманчивая внешность",
+        "description": "Неподвижный и не летящий резец выглядит обычным инструментом."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Длинный меч (резец)",
+        "description": "Рукопашная атака оружием: +3, досягаемость 5 фт., одна цель. Попадание: 5 (1к8+1) рубящего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "ЛОВ +4",
+    "skills": "",
+    "senses": "слепое зрение 60 фт., слеп вне радиуса; пассивное Восприятие 7",
+    "languages": "нет",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "яд, психический",
+    "condition_immunities": "ослепление, очарование, оглохший, испуг, паралич, окаменение, отравление",
+    "name": "Летающий лесной резец",
+    "description": "Защитник ледяного святилища. Парит над льдом.",
+    "image": "data/belozvon/blade.svg"
+  },
+  {
+    "ac": 15,
+    "hp": "65 (10к8+20)",
+    "hpFormula": "10d8+20",
+    "fixedHp": 65,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 3,
+    "stats": {
+      "str": {
+        "score": 15,
+        "mod": 2
+      },
+      "dex": {
+        "score": 16,
+        "mod": 3
+      },
+      "con": {
+        "score": 14,
+        "mod": 2
+      },
+      "int": {
+        "score": 14,
+        "mod": 2
+      },
+      "wis": {
+        "score": 11,
+        "mod": 0
+      },
+      "cha": {
+        "score": 14,
+        "mod": 2
+      }
+    },
+    "cr": 2,
+    "type": "humanoid",
+    "size": "med",
+    "alignment": "любое незаконопослушное",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Мультиатака",
+        "description": "Три рукопашные атаки (две скимитаром и одна кинжалом) или две дальнобойные атаки кинжалом."
+      },
+      {
+        "name": "Скимитар",
+        "description": "Рукопашная атака оружием: +5, досягаемость 5 фт., одна цель. Попадание: 6 (1к6+3) рубящего урона."
+      },
+      {
+        "name": "Кинжал",
+        "description": "Рукопашная или дальнобойная атака оружием: +5, досягаемость 5 фт. или дистанция 20/60 фт., одна цель. Попадание: 5 (1к4+3) колющего урона."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Парирование",
+        "description": "+2 к КД против одной рукопашной атаки, которая должна была попасть. Капитан должен видеть атакующего и держать рукопашное оружие."
+      }
+    ],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "СИЛ +4, ЛОВ +5, МДР +2",
+    "skills": "Атлетика +4, Обман +4",
+    "senses": "пассивное Восприятие 10",
+    "languages": "два любых; здесь Общий и Дварфский",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Купец Дубовский",
+    "description": "Хочет получить Священную рощу. Сражается с охраной.",
+    "image": "data/belozvon/trader.svg"
+  },
+  {
+    "ac": 15,
+    "hp": "65 (10к8+20)",
+    "hpFormula": "10d8+20",
+    "fixedHp": 65,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 3,
+    "stats": {
+      "str": {
+        "score": 15,
+        "mod": 2
+      },
+      "dex": {
+        "score": 16,
+        "mod": 3
+      },
+      "con": {
+        "score": 14,
+        "mod": 2
+      },
+      "int": {
+        "score": 14,
+        "mod": 2
+      },
+      "wis": {
+        "score": 11,
+        "mod": 0
+      },
+      "cha": {
+        "score": 14,
+        "mod": 2
+      }
+    },
+    "cr": 2,
+    "type": "humanoid",
+    "size": "med",
+    "alignment": "любое незаконопослушное",
+    "spellSlots": {},
+    "features": [],
+    "actions": [
+      {
+        "name": "Мультиатака",
+        "description": "Три рукопашные атаки (две скимитаром и одна кинжалом) или две дальнобойные атаки кинжалом."
+      },
+      {
+        "name": "Скимитар",
+        "description": "Рукопашная атака оружием: +5, досягаемость 5 фт., одна цель. Попадание: 6 (1к6+3) рубящего урона."
+      },
+      {
+        "name": "Кинжал",
+        "description": "Рукопашная или дальнобойная атака оружием: +5, досягаемость 5 фт. или дистанция 20/60 фт., одна цель. Попадание: 5 (1к4+3) колющего урона."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Парирование",
+        "description": "+2 к КД против одной рукопашной атаки, которая должна была попасть. Капитан должен видеть атакующего и держать рукопашное оружие."
+      }
+    ],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "СИЛ +4, ЛОВ +5, МДР +2",
+    "skills": "Атлетика +4, Обман +4",
+    "senses": "пассивное Восприятие 10",
+    "languages": "два любых; здесь Общий и Дварфский",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Бригадир Дубовского",
+    "description": "Второй капитан для группы из шести героев.",
+    "image": "data/belozvon/chief.svg"
+  },
+  {
+    "ac": 11,
+    "hp": "32 (5к8+10)",
+    "hpFormula": "5d8+10",
+    "fixedHp": 32,
+    "speed": "30 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 15,
+        "mod": 2
+      },
+      "dex": {
+        "score": 11,
+        "mod": 0
+      },
+      "con": {
+        "score": 14,
+        "mod": 2
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 11,
+        "mod": 0
+      }
+    },
+    "cr": 0.5,
+    "type": "humanoid",
+    "size": "med",
+    "alignment": "любое недоброе",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Тактика стаи",
+        "description": "Преимущество на бросок атаки, если хотя бы один союзник головореза находится в 5 фт. от цели и не является недееспособным."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Мультиатака",
+        "description": "Две рукопашные атаки булавой."
+      },
+      {
+        "name": "Булава",
+        "description": "Рукопашная атака оружием: +4, досягаемость 5 фт., одна цель. Попадание: 5 (1к6+2) дробящего урона."
+      },
+      {
+        "name": "Тяжёлый арбалет",
+        "description": "Дальнобойная атака оружием: +2, дистанция 100/400 фт., одна цель. Попадание: 5 (1к10) колющего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "Запугивание +2",
+    "senses": "пассивное Восприятие 10",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Головорез Дубовского",
+    "description": "Охранник купца. Держится рядом с союзником.",
+    "image": "data/belozvon/guard.svg"
+  },
+  {
+    "ac": 9,
+    "hp": "10 (3к6)",
+    "hpFormula": "3d6",
+    "fixedHp": 10,
+    "speed": "20 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": -1,
+    "stats": {
+      "str": {
+        "score": 3,
+        "mod": -4
+      },
+      "dex": {
+        "score": 8,
+        "mod": -1
+      },
+      "con": {
+        "score": 11,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 6,
+        "mod": -2
+      }
+    },
+    "cr": 0,
+    "type": "plant",
+    "size": "sm",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Обманчивая внешность",
+        "description": "Неподвижная Иголка похожа на обычную маленькую ель."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Царапанье",
+        "description": "Рукопашная атака оружием +1, 5 фт., одна цель; 1 (1к4−1) рубящего урона."
+      }
+    ],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "пассивное Восприятие 10",
+    "languages": "один язык создателя; здесь Общий",
+    "damage_vulnerabilities": "огонь",
+    "damage_resistances": "колющий урон",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Иголка — пробуждённая ёлочка",
+    "description": "Не боевой союзник. При угрозе её укрывает Берёзка или Корнебород.",
+    "image": "data/belozvon/fir.svg"
+  },
+  {
+    "ac": 10,
+    "hp": "1",
+    "hpFormula": "1",
+    "fixedHp": 1,
+    "speed": "0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 10,
+        "mod": 0
+      },
+      "dex": {
+        "score": 10,
+        "mod": 0
+      },
+      "con": {
+        "score": 10,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 10,
+        "mod": 0
+      }
+    },
+    "cr": 0,
+    "type": "object",
+    "size": "med",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Мирный персонаж",
+        "description": "Лидер добровольного труда. Указывает на агрессивную мебель."
+      }
+    ],
+    "actions": [],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Табурет Геннадий",
+    "description": "Лидер добровольного труда. Указывает на агрессивную мебель. Мирный персонаж. Условные параметры для трекера, в сценарии боевого блока нет.",
+    "image": "data/belozvon/stool.svg",
+    "peaceful": true
+  },
+  {
+    "ac": 10,
+    "hp": "1",
+    "hpFormula": "1",
+    "fixedHp": 1,
+    "speed": "0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 10,
+        "mod": 0
+      },
+      "dex": {
+        "score": 10,
+        "mod": 0
+      },
+      "con": {
+        "score": 10,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 10,
+        "mod": 0
+      }
+    },
+    "cr": 0,
+    "type": "object",
+    "size": "med",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Мирный персонаж",
+        "description": "Старейшина. Знает древний договор и путь к святилищу."
+      }
+    ],
+    "actions": [],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Берёзка",
+    "description": "Старейшина. Знает древний договор и путь к святилищу. Мирный персонаж. Условные параметры для трекера, в сценарии боевого блока нет.",
+    "image": "data/belozvon/birch.svg",
+    "peaceful": true
+  },
+  {
+    "ac": 10,
+    "hp": "1",
+    "hpFormula": "1",
+    "fixedHp": 1,
+    "speed": "0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 10,
+        "mod": 0
+      },
+      "dex": {
+        "score": 10,
+        "mod": 0
+      },
+      "con": {
+        "score": 10,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 10,
+        "mod": 0
+      }
+    },
+    "cr": 0,
+    "type": "object",
+    "size": "med",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Мирный персонаж",
+        "description": "Показывает метки незаконной вырубки."
+      }
+    ],
+    "actions": [],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Пень Степаныч",
+    "description": "Показывает метки незаконной вырубки. Мирный персонаж. Условные параметры для трекера, в сценарии боевого блока нет.",
+    "image": "data/belozvon/stump.svg",
+    "peaceful": true
+  },
+  {
+    "ac": 10,
+    "hp": "1",
+    "hpFormula": "1",
+    "fixedHp": 1,
+    "speed": "0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 10,
+        "mod": 0
+      },
+      "dex": {
+        "score": 10,
+        "mod": 0
+      },
+      "con": {
+        "score": 10,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 10,
+        "mod": 0
+      }
+    },
+    "cr": 0,
+    "type": "object",
+    "size": "med",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Мирный персонаж",
+        "description": "Видел Иголку с золотой звездой. Хочет сам выбирать путь."
+      }
+    ],
+    "actions": [],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Телега Кузьма",
+    "description": "Видел Иголку с золотой звездой. Хочет сам выбирать путь. Мирный персонаж. Условные параметры для трекера, в сценарии боевого блока нет.",
+    "image": "data/belozvon/cart.svg",
+    "peaceful": true
+  },
+  {
+    "ac": 10,
+    "hp": "1",
+    "hpFormula": "1",
+    "fixedHp": 1,
+    "speed": "0 фт.",
+    "source": "Ёлочка, которая не хотела умирать",
+    "importFolder": "Ёлочка, которая не хотела умирать",
+    "profBonus": 2,
+    "initBonus": 0,
+    "stats": {
+      "str": {
+        "score": 10,
+        "mod": 0
+      },
+      "dex": {
+        "score": 10,
+        "mod": 0
+      },
+      "con": {
+        "score": 10,
+        "mod": 0
+      },
+      "int": {
+        "score": 10,
+        "mod": 0
+      },
+      "wis": {
+        "score": 10,
+        "mod": 0
+      },
+      "cha": {
+        "score": 10,
+        "mod": 0
+      }
+    },
+    "cr": 0,
+    "type": "object",
+    "size": "huge",
+    "alignment": "без мировоззрения",
+    "spellSlots": {},
+    "features": [
+      {
+        "name": "Мирный персонаж",
+        "description": "Требует уважения и права выбора. Подсказывает решение печатей."
+      }
+    ],
+    "actions": [],
+    "reactions": [],
+    "bonus_actions": [],
+    "legendary_actions": [],
+    "lair_actions": [],
+    "regional_effects": [],
+    "spells": [],
+    "saves": "",
+    "skills": "",
+    "senses": "",
+    "languages": "Общий",
+    "damage_vulnerabilities": "",
+    "damage_resistances": "",
+    "damage_immunities": "",
+    "condition_immunities": "",
+    "name": "Говорящий мост",
+    "description": "Требует уважения и права выбора. Подсказывает решение печатей. Мирный персонаж. Условные параметры для трекера, в сценарии боевого блока нет.",
+    "image": "data/belozvon/bridge.svg",
+    "peaceful": true
+  }
+]

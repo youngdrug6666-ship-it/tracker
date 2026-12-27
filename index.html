@@ -962,6 +962,23 @@ html{scrollbar-gutter:stable}
 #combatantsGrid .hp-panel{justify-content:space-between}
 @container(max-width:650px){#combatantsGrid{grid-template-columns:minmax(0,1fr)!important}}
 #damageTable{margin:auto;width:min(690px,96vw);max-height:92dvh;background:#151927;color:#f5efff;border:1px solid #62537b;border-radius:20px;padding:0;box-shadow:0 20px 70px #0009;color-scheme:dark;font:14px system-ui}
+@container(min-width:701px){
+ #combatantsGrid{grid-auto-rows:minmax(374px,1fr);align-items:stretch!important}
+ #combatantsGrid>.combat-card{align-self:stretch}
+ #combatantsGrid>.combat-card>.card-content{flex:1}
+ #combatantsGrid .log-area{margin-top:auto;min-height:34px}
+ #combatantsGrid .conditions-list:not(.hero-condition-icons){position:absolute;bottom:60px;left:0;right:0;background:#141a29;border:1px solid #736199;border-radius:14px;z-index:8}
+}
+#combatantsGrid .monster-card .spell-slots:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:3px;padding:3px;border-radius:10px}
+#combatantsGrid .spell-slots:empty{display:none}
+#combatantsGrid .slot-level{justify-content:space-between;font-size:11px;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#combatantsGrid .slot-level button,#combatantsGrid .legendary-resources button{padding:0;width:19px;height:19px;font-size:13px;border-radius:6px;flex-shrink:0}
+#combatantsGrid .legendary-resources{margin:1px 0;gap:3px}
+#combatantsGrid .legendary-resources>div{flex:auto;justify-content:space-between;gap:3px;padding:2px 4px;font-size:11px}
+#combatantsGrid .legendary-resources span{margin-right:auto;white-space:nowrap}
+#damageTable .target[hidden]{display:none}
+#damageTable .sides{display:flex;gap:6px;padding:10px 14px 0}
+#damageTable .sides button{flex:1;font-weight:600}
 #damageTable::backdrop{background:#090712b8}
 #damageTable form{display:flex;flex-direction:column;max-height:90dvh}
 #damageTable :is(header,section,footer){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px}
@@ -2691,7 +2708,9 @@ function findSpellById(id) {
 
     // ========== Основные функции трекера ==========
     function addCombatant(data) {
-        let hpResult = data.isMonster ? rollHP(data.hpFormula) : { total: data.maxHp || 30, rolls: [], formula: data.hpFormula };
+        const sourceActor=data.isMonster&&fullMonstersMap.get(data.name?.toLowerCase());
+        const fixed=sourceActor?.fixedHp;
+        let hpResult = fixed ? {total:fixed,rolls:[]} : data.isMonster ? rollHP(data.hpFormula) : { total: data.maxHp || 30, rolls: [], formula: data.hpFormula };
         let hp = hpResult.total;
                 let spellSlots = {};
         if (data.isMonster && data.name) {
@@ -2715,7 +2734,7 @@ function findSpellById(id) {
             maxHp: hp, currentHp: hp, tempHp: 0, hpFormula: data.hpFormula || null,
             initBonus: data.initBonus || 0, initiative: 0,
             speed: Number(data.speed) || null,
-            conditions: new Set(), exhaustion: 0, isMonster: !!data.isMonster, log: [], avatar: data.avatar || null,
+            conditions: new Set(), exhaustion: 0, isMonster: !!data.isMonster, isAlly:!!sourceActor?.peaceful, log: [], avatar: data.avatar || null,
             spellSaveDC: data.spellSaveDC, spellAttack: data.spellAttack,
             stats: data.stats || { str: { score:10,mod:0 }, dex:{score:10,mod:0}, con:{score:10,mod:0}, int:{score:10,mod:0}, wis:{score:10,mod:0}, cha:{score:10,mod:0} },
             heroData: data.heroData,
@@ -2755,6 +2774,7 @@ function openBatchDamage(first){
  const buttons=modes.map(([label,k])=>`<button type="button" data-scale="${k}" title="${k?label:'Пропустить'}">${label}</button>`).join('');
  dlg.innerHTML=`<form>
  <header><div class="modes"><button type="button" data-kind="damage" aria-pressed="true">⚔ Урон</button><button type="button" data-kind="heal" aria-pressed="false">♥ Лечение</button></div><button type="button" data-close aria-label="Закрыть">×</button></header>
+ <div class="sides" role="group" aria-label="Цели"><button type="button" data-side="party">Герои и союзники</button><button type="button" data-side="enemy">Монстры</button></div>
  <section><label><span>Общий урон</span> <input name="base" type="number" min="0" max="99999" placeholder="0" inputmode="numeric"></label>
  <button type="button" data-all="1">Всем полный</button><button type="button" data-all=".5">Всем ½</button><button type="button" data-all="0">Снять выбор</button></section>
  <div class="targets">${combatants.map((c,i)=>`<div class="target" data-i="${i}" data-k="${c.id===first?1:0}">
@@ -2764,10 +2784,22 @@ function openBatchDamage(first){
  <footer><span></span><button type="submit">Нанести урон</button></footer></form>`;
  document.body.append(dlg);
  const form=dlg.querySelector('form'),rows=[...dlg.querySelectorAll('.target')],base=form.elements.base;
+ const sideOf=c=>c.isMonster&&!c.isAlly?'enemy':'party';
+ let side=sideOf(combatants.find(c=>c.id===first)||combatants[0]);
+ const visible=r=>sideOf(combatants[r.dataset.i])===side;
+ for(const tab of form.querySelectorAll('[data-side]')){
+   const n=combatants.filter(c=>sideOf(c)===tab.dataset.side).length;
+   tab.textContent+=' · '+n;
+   tab.disabled=!n;
+ }
  const amountFor=r=>{const c=combatants[r.dataset.i];const n=Math.floor(Number(r.querySelector('input').value||base.value)*Number(r.dataset.k));return healing?Math.min(n,Math.max(0,c.maxHp-c.currentHp)):n};
  function update(){
   let count=0;
+  for(const tab of form.querySelectorAll('[data-side]'))tab.setAttribute('aria-pressed',tab.dataset.side===side);
   for(const row of rows){
+   row.hidden=!visible(row);
+   row.querySelector('input').disabled=row.hidden;
+   if(row.hidden)continue;
    row.querySelector('input').placeholder=base.value||'0';
    for(const b of row.querySelectorAll('[data-scale]'))b.setAttribute('aria-pressed',Number(b.dataset.scale)===Number(row.dataset.k));
    const amount=amountFor(row);if(amount>0)count++;
@@ -2793,14 +2825,18 @@ function openBatchDamage(first){
    for(const row of rows)row.querySelector('input').setAttribute('aria-label',(healing?'Лечение: ':'Урон: ')+combatants[row.dataset.i].name);
    base.focus();
   }
-  if(b.dataset.all)for(const r of rows)r.dataset.k=b.dataset.all;
+  if(b.dataset.side){
+   side=b.dataset.side;
+   form.querySelector('.targets').scrollTop=0;
+  }
+  if(b.dataset.all)for(const r of rows.filter(visible))r.dataset.k=b.dataset.all;
   const r=b.closest('.target');
   if(r)r.dataset.k=b.dataset.scale??(Number(r.dataset.k)?'0':'1');
   update();
  };
  form.onsubmit=e=>{
   e.preventDefault();
-  const hits=rows.map(r=>[combatants[r.dataset.i],amountFor(r)]).filter(([,n])=>n>0);
+  const hits=rows.filter(visible).map(r=>[combatants[r.dataset.i],amountFor(r)]).filter(([,n])=>n>0);
   if(!hits.length)return;
   flushCombatHistory();
   for(const [c,n] of hits)(healing?applyHeal:applyDamage)(c,n,true);
@@ -3130,7 +3166,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 for (let level in c.spellSlots) {
                     const slot = c.spellSlots[level];
                     const remaining = slot.max - (slot.used || 0);
-                    slotsHtml += `<div class="slot-level">${String(level).startsWith('coven-') ? 'Шабаш ' + String(level).slice(6) : String(level).startsWith('pact-') ? 'Договор ' + String(level).slice(5) : level} ур: ${remaining}/${c.isMonster ? slot.max : `<input class="hero-slot-max" data-id="${c.id}" data-level="${level}" type="number" min="0" value="${slot.max}" aria-label="Максимум ячеек">`}
+                    if(!(slot.max>0))continue;
+                    const circle=String(level).replace(/^coven-/,'Ш').replace(/^pact-/,'Д');
+                    const label=String(level).replace(/^coven-/,'Шабаш · ').replace(/^pact-/,'Договор · ');
+                    slotsHtml += `<div class="slot-level"><b data-tooltip="${escapeHtml(label)} круг">${escapeHtml(circle)}</b> ${remaining}/${slot.max}
                         <button class="use-slot" data-id="${c.id}" data-level="${level}" data-tooltip="Потратить ячейку">-</button>
                         <button class="restore-slot" data-id="${c.id}" data-level="${level}" data-tooltip="Восстановить ячейку">+</button>
                     </div>`;
@@ -3138,7 +3177,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 slotsHtml += '</div>';
             }
             let legendaryHtml='';
-            if(monsterFull){const resources=MonsterMechanics.ensure(c,monsterFull,currentRound);legendaryHtml='<div class="legendary-resources">'+Object.entries(resources).map(([key,r])=>`<div><span data-tooltip="${key==='actions'?'Восстанавливаются в новом раунде':'Расходуются за день; восстановить можно кнопкой ↺'}">${key==='actions'?'Лег. действия':'Лег. сопротивл.'} <b>${r.max-r.used}/${r.max}</b></span><button class="legendary-spend" data-id="${c.id}" data-resource="${key}" ${r.used>=r.max?'disabled':''} data-tooltip="Потратить один заряд">−</button><button class="legendary-restore" data-id="${c.id}" data-resource="${key}" data-tooltip="Восстановить один заряд">+</button></div>`).join('')+'</div>';}
+            if(monsterFull){const resources=MonsterMechanics.ensure(c,monsterFull,currentRound);legendaryHtml='<div class="legendary-resources">'+Object.entries(resources).map(([key,r])=>`<div><span data-tooltip="${key==='actions'?'Восстанавливаются в новом раунде':'Расходуются за день; восстановить можно кнопкой ↺'}">${key==='actions'?'Лег. действ.':'Лег. сопр.'} <b>${r.max-r.used}/${r.max}</b></span><button class="legendary-spend" data-id="${c.id}" data-resource="${key}" ${r.used>=r.max?'disabled':''} data-tooltip="Потратить один заряд">−</button><button class="legendary-restore" data-id="${c.id}" data-resource="${key}" data-tooltip="Восстановить один заряд">+</button></div>`).join('')+'</div>';}
             let randomHpTooltip = c.hpFormula ? `Бросить ${c.hpFormula}` : 'Бросить ХП по формуле';
             html += `<div class="combat-card ${c.isMonster ? 'monster-card' : 'hero-card'} ${turnClass} ${c.isAlly?'ally-card':''} ${selectedCombatants.has(c.id)?'batch-selected':''}" data-combat-id="${c.id}">
                 ${c.avatar ? `<div class="card-bg" style="${bgStyle}"></div><div class="card-overlay"></div>` : ''}
@@ -3361,7 +3400,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     document.getElementById('helpBtn').onclick = () => document.getElementById('helpModal').style.display = 'flex';
     function registerCustomMonster(full){
         fullMonstersMap.set(full.name.toLowerCase(),full);
-        const row={name:full.name,ac:full.ac,hpFormula:full.hpFormula,hpAvg:avgFromFormula(full.hpFormula),initBonus:full.initBonus,folder:full.importFolder||'Свои монстры',cr:full.cr};
+        const row={name:full.name,ac:full.ac,hpFormula:full.hpFormula,hpAvg:full.fixedHp??avgFromFormula(full.hpFormula),initBonus:full.initBonus,folder:full.importFolder||'Свои монстры',cr:full.cr};
         const index=monstersLibrary.findIndex(m=>m.name===full.name);if(index<0)monstersLibrary.push(row);else monstersLibrary[index]=row;
     }
     function loadSavedCustomMonsters(){
@@ -3477,6 +3516,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 registerCustomMonster(m);
             }
         }catch(error){npcReport.textContent='Не удалось загрузить Астральный экспресс: '+error.message;}
+        try{
+            const response=await fetch('data/belozvon/actors.json?v=1');
+            if(!response.ok)throw Error('HTTP '+response.status);
+            for(const actor of await response.json()){
+                if(fullMonstersMap.has(actor.name.toLowerCase()))actor.name+=' · Белозвон';
+                registerCustomMonster(actor);
+            }
+        }catch(error){npcReport.textContent='Не удалось загрузить Белозвон: '+error.message;}
         monstersReady=true;loadSavedCustomMonsters();document.getElementById('npcChoose').disabled=false;initFilters();renderBestiary();document.getElementById('addCustomMonsterBtn').disabled=false;
         renderCombat();saveCurrentStateToSession();
         adjustMobileSticky();
