@@ -1112,6 +1112,7 @@ html{scrollbar-gutter:stable}
 <script src="combat-labels.js?v=rename-3"></script>
 <script src="hag-coven.js?v=rename-1"></script>
 <script src="spell-effects.js?v=coven-5"></script>
+<script src="campaign-store.js?v=1"></script>
 <script src="combat-history.js?v=1"></script>
 <script src="creature-import.js?v=1"></script>
 <script src="monster-builder.js?v=defenses-5"></script>
@@ -1243,26 +1244,28 @@ async function loadUuidMap() {
         persistCampaigns();
         queueCombatHistory();
     }
-    function loadSession(sessionId) {
+    function loadSession(sessionId, initial=false) {
         if (!sessions[sessionId]) return;
         historyGeneration++;historyPending=false;
         selectedCombatants.clear();
         currentSessionId = sessionId;
         const data = sessions[sessionId];
         knownMonsterTypes=Array.isArray(data.knownMonsterTypes)?data.knownMonsterTypes.filter(k=>typeof k==='string'):[];
-        combatants = data.combatants.map(c => {
+        combatants = structuredClone(data.combatants).map(c => {
             let condSet = new Set();
             if (c.conditions && c.conditions.__type === "Set") c.conditions.values.forEach(v => condSet.add(v));
+            else if (c.conditions instanceof Set) condSet=c.conditions;
             else if (Array.isArray(c.conditions)) c.conditions.forEach(v => condSet.add(v));
             return { ...c, conditions: condSet, log: c.log || [] };
         });
         currentTurnIndex = data.currentTurnIndex || 0;
         currentRound = data.currentRound ?? 1;
-        nextId = data.nextId || 1;
+        nextId = Math.max(data.nextId||1,...combatants.map(c=>Number(c.id)+1));
+        if(!combatants[currentTurnIndex])currentTurnIndex=0;
         document.getElementById('roundNumberTop').innerText = currentRound;
         renderCombat();
         combatHistory.reset(combatSnapshot());updateUndoButton();
-        saveCurrentStateToSession();
+        if(!initial)saveCurrentStateToSession();
         updateSessionSelect();
     }
     function updateSessionSelect() {
@@ -1286,62 +1289,30 @@ async function loadUuidMap() {
         sessions[newId] = { name: name, combatants: [], currentTurnIndex: 0, currentRound: 1, nextId: 1 };
         currentSessionId = newId;
         loadSession(newId);
-        saveCurrentStateToSession();
     }
     function deleteCurrentSession() {
         if (Object.keys(sessions).length <= 1) { alert("Нельзя удалить последнюю сессию."); return; }
+        if(!confirm("Удалить кампанию «"+sessions[currentSessionId].name+"» вместе с её боем?"))return;
         delete sessions[currentSessionId];
         let firstId = Object.keys(sessions)[0];
         loadSession(firstId);
-        saveCurrentStateToSession();
     }
     function resetAllSessions() {
         if (!confirm("Сбросить ВСЕ сессии? Текущий прогресс будет потерян. Начнётся новая чистая кампания.")) return;
         sessions = { default: { name: "Кампания 1", combatants: [], currentTurnIndex: 0, currentRound: 1, nextId: 1 } };
         currentSessionId = "default";
         loadSession("default");
-        saveCurrentStateToSession();
     }
-    let campaignDB, pendingWrites=0, unsaved=false, revision=0;
-    function campaignIO(write){
-        return new Promise((resolve,reject)=>{
-            const tx=campaignDB.transaction('campaigns',write?'readwrite':'readonly');
-            const table=tx.objectStore('campaigns');
-            const req=write?table.put(write,'state'):table.get('state');
-            tx.oncomplete=()=>resolve(req.result);
-            tx.onabort=()=>reject(tx.error||new Error('Запись прервана'));
-        });
-    }
+    let campaignStore, pendingWrites=0, unsaved=false, revision=0;
     async function readCampaigns(){
-        campaignDB=await new Promise((resolve,reject)=>{
-            const req=indexedDB.open('tracker-campaigns-v1',1);
-            req.onupgradeneeded=()=>req.result.createObjectStore('campaigns');
-            req.onerror=()=>reject(req.error);
-            req.onsuccess=()=>resolve(req.result);
-        });
-        const state=await campaignIO();
-        if(state){
-            if(!state.sessions||!Object.keys(state.sessions).length)throw Error('Нет кампаний');
-            return state;
-        }
-        const legacy=localStorage.getItem('dnd_sessions');
-        if(!legacy)return null;
-        const data={sessions:JSON.parse(legacy),current:localStorage.getItem('dnd_current_session')};
-        if(!data.sessions||!Object.keys(data.sessions).length)throw Error('Пустое сохранение');
-        await campaignIO(data);
-        const check=await campaignIO();
-        if(JSON.stringify(check)!==JSON.stringify(data))throw Error('Не удалось проверить перенос');
-        if(localStorage.getItem('dnd_sessions')===legacy){
-            localStorage.removeItem('dnd_sessions');
-            localStorage.removeItem('dnd_current_session');
-        }
-        return data;
+        campaignStore=await CampaignStore.open();
+        return campaignStore.state;
     }
     async function persistCampaigns(){
         const id=++revision;
         pendingWrites++;
         try{
-            await campaignIO({sessions,current:currentSessionId});
+            await campaignStore.save({sessions,current:currentSessionId});
             if(id===revision){unsaved=false;document.getElementById('saveWarning')?.remove()}
         }catch(error){
             console.error(error);
@@ -1351,7 +1322,7 @@ async function loadUuidMap() {
                     const warning=document.createElement('div');
                     warning.id='saveWarning';
                     warning.style.cssText='position:fixed;bottom:10px;left:10px;max-width:80vw;background:#832844;padding:12px;color:white;z-index:999999';
-                    warning.textContent='Изменения не сохранены. Не закрывайте вкладку. Меню → Скачать полную копию.';
+                    warning.textContent='Изменения не сохранены. '+error.message+' Не закрывайте вкладку. Меню → Скачать полную копию.';
                     document.body.append(warning);
                 }
             }
@@ -1365,12 +1336,11 @@ async function loadUuidMap() {
             const last=stored.current;
             if (last && sessions[last]) currentSessionId = last;
             else currentSessionId = Object.keys(sessions)[0];
-            loadSession(currentSessionId);
+            loadSession(currentSessionId,true);
         } else {
             sessions = { default: { name: "Кампания 1", combatants: [], currentTurnIndex: 0, currentRound: 1, nextId: 1 } };
             currentSessionId = "default";
             loadSession("default");
-            saveCurrentStateToSession();
         }
     }
 
@@ -3294,7 +3264,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             }
         });
 
-    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'>'); }
+    function escapeHtml(str) { return String(str??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
 
     // ========== Инициализация событий ==========
     document.getElementById('toggleBtn').onclick = () => { document.getElementById('bestiaryPanel').classList.toggle('open'); document.getElementById('trackerArea').classList.toggle('shifted'); };
@@ -3426,17 +3396,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     document.getElementById('importBackupBtn').onclick=()=>document.getElementById('backupFileInput').click();
     document.getElementById('backupFileInput').onchange=async e=>{
         const file=e.target.files[0];if(!file)return;const status=document.getElementById('backupStatus');
+        if(!monstersReady){status.textContent='Дождитесь загрузки бестиария и выберите копию снова.';e.target.value='';return;}
+        document.body.inert=true;pendingWrites++;
         try{
             status.textContent='Проверяю резервную копию…';const full=/\.zip$/i.test(file.name)?await FullBackup.read(file):null;const restored=TrackerBackup.merge(sessions,full?full.campaigns:JSON.parse(await file.text()));
             if(full){status.textContent='Восстанавливаю аудиофайлы…';await FullBackup.restoreAudio(full);}
             const monsters=JSON.parse(localStorage.getItem('dnd_custom_monsters_v1')||'[]'),renames=new Map(),occupied=new Set(fullMonstersMap.keys());
             for(const m of restored.monsters){let name=m.name;if(occupied.has(name.toLowerCase())){let n=1;while(occupied.has((name+' · копия '+n).toLowerCase()))n++;name+=' · копия '+n;}occupied.add(name.toLowerCase());renames.set(m.name,name);m.name=name;if(m._builderDraft)m._builderDraft.name=name;monsters.push(m);}
-            for(const [id,s] of Object.entries(restored.sessions))if(!Object.hasOwn(sessions,id))for(const c of s.combatants)if(c.isMonster&&renames.has(c.name))c.name=renames.get(c.name);
-            const previousKeys=Object.fromEntries(['dnd_custom_monsters_v1'].map(key=>[key,localStorage.getItem(key)]));
-            try{localStorage.setItem('dnd_custom_monsters_v1',JSON.stringify(monsters));await campaignIO({sessions:restored.sessions,current:restored.currentSession});}catch(error){for(const [key,value] of Object.entries(previousKeys))if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);throw error;}
+            for(const [id,s] of Object.entries(restored.sessions))if(!Object.hasOwn(sessions,id))for(const c of s.combatants)if(c.isMonster){
+                if(renames.has(c.name))c.name=renames.get(c.name);
+                if(renames.has(c.sourceName))c.sourceName=renames.get(c.sourceName);
+            }
+            const previousKeys=Object.fromEntries(['dnd_custom_monsters_v1','dnd_audio_settings_v1'].map(key=>[key,localStorage.getItem(key)]));
+            try{localStorage.setItem('dnd_custom_monsters_v1',JSON.stringify(monsters));if(full&&typeof full.settings?.dnd_audio_settings_v1==='string'){const incoming=JSON.parse(full.settings.dnd_audio_settings_v1),existing=JSON.parse(localStorage.getItem('dnd_audio_settings_v1')||'{}');localStorage.setItem('dnd_audio_settings_v1',JSON.stringify({...incoming,...existing,trackOrder:[...new Set([...(existing.trackOrder||[]),...(incoming.trackOrder||[])])],folders:[...new Set([...(incoming.folders||[]),...(existing.folders||[])])],gains:{...incoming.gains,...existing.gains},loops:{...incoming.loops,...existing.loops}}));}await campaignStore.save({sessions:restored.sessions,current:restored.currentSession},true);}catch(error){for(const [key,value] of Object.entries(previousKeys))if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);throw error;}
             for(const m of restored.monsters)registerCustomMonster(m);
-            sessions=restored.sessions;loadSession(restored.currentSession);initFilters();renderBestiary();if(full&&typeof full.settings?.dnd_audio_settings_v1==='string'){const incoming=JSON.parse(full.settings.dnd_audio_settings_v1),existing=JSON.parse(localStorage.getItem('dnd_audio_settings_v1')||'{}');localStorage.setItem('dnd_audio_settings_v1',JSON.stringify({...incoming,...existing,folders:[...new Set([...(incoming.folders||[]),...(existing.folders||[])])],gains:{...incoming.gains,...existing.gains},loops:{...incoming.loops,...existing.loops}}));}status.textContent=full?'Кампании и аудиобаза восстановлены. Прежние данные сохранены. Обнови страницу для загрузки музыки в плеер.':'Кампании восстановлены. Прежние сохранения оставлены.';
-        }catch(error){status.textContent='Не удалось восстановить: '+error.message;}finally{e.target.value='';}
+            sessions=restored.sessions;loadSession(restored.currentSession);initFilters();renderBestiary();
+            if(full)window.dispatchEvent(new Event('tracker-audio-restored'));
+            status.textContent=full?'Кампании и аудиобаза восстановлены. Прежние данные сохранены.':'Кампании восстановлены. Прежние сохранения оставлены.';
+        }catch(error){status.textContent='Не удалось восстановить: '+error.message;}finally{document.body.inert=false;pendingWrites--;e.target.value='';}
     };
     const npcFiles=document.getElementById('npcFiles'),npcReport=document.getElementById('npcReport');
     document.getElementById('npcChoose').onclick=()=>npcFiles.click();
@@ -3525,7 +3502,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             }
         }catch(error){npcReport.textContent='Не удалось загрузить Белозвон: '+error.message;}
         monstersReady=true;loadSavedCustomMonsters();document.getElementById('npcChoose').disabled=false;initFilters();renderBestiary();document.getElementById('addCustomMonsterBtn').disabled=false;
-        renderCombat();saveCurrentStateToSession();
+        renderCombat();
         adjustMobileSticky();
         adjustTopBarOffset();
     });
