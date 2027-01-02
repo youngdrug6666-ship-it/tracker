@@ -33,6 +33,17 @@ def fetch(url):
 def facts(monster):
     result = {k: monster[k] for k in FIELDS if k in monster}
     result['copied'] = '_copy' in monster
+    if result['copied']:
+        copy = monster['_copy']
+        mods = copy.get('_mod', {})
+        result['base'] = {key: copy.get(key) for key in ('name', 'source')}
+        result['preserve'] = copy.get('_preserve', {})
+        result['templates'] = bool(copy.get('_templates'))
+        for label, keys in [('hpMod', ['hp']), ('coreMods', 'str dex con int wis cha cr ac'.split()),
+                            ('defenseMods', 'resist immune vulnerable conditionImmune'.split())]:
+            result[label] = {k: v for k, v in mods.items() if k.split('.')[0] in keys}
+        result['otherMods'] = sorted(k for k in mods if k in ('*', '_'))
+
     for key in ('action', 'trait', 'bonus', 'reaction', 'mythic', 'legendary', 'spellcasting'):
         if not isinstance(result.get(key), list):
             continue
@@ -55,10 +66,17 @@ if __name__ == '__main__':
     srd = cache/'srd2014-monsters.json'
     if not srd.exists():
         srd.write_text(json.dumps(fetch(SRD)), encoding='utf8')
-    for book in BOOKS:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def save_book(book):
         target = cache/f'{book}.json'
-        if target.exists() and json.loads(target.read_text(encoding='utf8')).get('revision') == REVISION:
-            continue
+        if target.exists():
+            cached = json.loads(target.read_text(encoding='utf8'))
+            if cached.get('revision') == REVISION and cached.get('format') == 2:
+                return
         rows = [facts(m) for m in fetch(ROOT + index[book])['monster'] if m.get('source') == book]
-        target.write_text(json.dumps(dict(revision=REVISION, monsters=rows), ensure_ascii=False), encoding='utf8')
+        target.write_text(json.dumps(dict(revision=REVISION, format=2, monsters=rows), ensure_ascii=False), encoding='utf8')
         print(book, len(rows), flush=True)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(save_book, BOOKS))

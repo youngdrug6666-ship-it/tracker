@@ -2,6 +2,13 @@
 (function(root){
 'use strict';
 const types=['кислота','дробящий','холод','огонь','силовое поле','электричество','некротический','колющий','яд','психический','излучение','рубящий','звук'];
+// Inflected names and synonyms can trigger a prompt, never a multiplier.
+const mentions={
+ кислота:/кислот/,дробящий:/дробящ/,холод:/холод/,огонь:/огн|огонь/,
+ 'силовое поле':/силов/,электричество:/электр|молни/,некротический:/некрот/,
+ колющий:/колющ/,яд:/яд/,психический:/псих/,излучение:/излуч|лучист/,
+ рубящий:/рубящ|режущ/,звук:/звук|гром/
+};
 function damage(initial,scale,type,defenses={},manual=false){
  const n=Math.max(0,Math.floor(initial*scale));
  const reasons=[];
@@ -17,7 +24,7 @@ function damage(initial,scale,type,defenses={},manual=false){
    // Never split a qualified physical group into unconditional resistances.
    const exact=groups.some(group=>group.every(x=>types.includes(x))&&group.includes(type));
    if(exact)flags[key]=label;
-   else if(value.includes(type)||/заклинани|немагич|оружи|при |кроме |атак|урон|магичес/.test(value))flags.review=true;
+   else if(mentions[type].test(value)||/заклинани|немагич|оружи|при |кроме |атак|урон|магичес|тускл|одному из|устойчивост|сущност.{0,8}дракон|драконь.{0,5}сущност|всем видам/.test(value))flags.review=true;
  }
  if(flags.immunities){amount=0;reasons.push(flags.immunities);}
  else{

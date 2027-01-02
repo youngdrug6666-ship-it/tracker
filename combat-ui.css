@@ -128,3 +128,17 @@
 #detailModal .ability-spend:disabled{opacity:.5;cursor:default}
 #detailModal .ability-spend:enabled:hover,.recharge-reminder:hover{border-color:#c3a2f4}
 #detailModal .bestiary-entry-title{flex-wrap:wrap}
+.hp-source-note{display:block;color:#a8e1e3;margin-top:5px}
+.summon-hp{width:min(380px,calc(100vw - 32px));box-sizing:border-box}
+.summon-hp h3{margin:0 0 6px;font-size:1.15rem}
+.summon-hp p{margin:0 0 18px;font-size:.88rem;color:#c7c5df;line-height:1.45}
+.summon-inputs{display:grid;gap:10px}
+.summon-inputs label,.summon-hp footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.summon-inputs :is(input,select){margin:0;box-sizing:border-box;width:92px;padding:8px;border-radius:7px;border:1px solid #554b77;background:#10121e;color:inherit;font:inherit}
+.summon-inputs select{width:auto;max-width:70%}
+.summon-hp output{display:block;margin:18px 0;padding:12px;border-radius:10px;background:#28213d;color:#ddc1ff;font-size:1.1rem;font-weight:bold}
+.summon-hp footer button:first-child{background:transparent;color:#cac7e0}
+.summon-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border-radius:10px;background:#28213d}
+.summon-action span{font-size:.84rem;line-height:1.35;color:#ddd3f6;flex:1 1 200px}
+.summon-action button.btn,.summon-hp footer button.btn:last-child{background:#7341bf;color:#fff}
+.summon-action button.btn:hover,.summon-hp footer button.btn:last-child:hover{background:#8555d4}

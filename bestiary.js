@@ -243,10 +243,21 @@ function reconcileCatalogue(rows,details){
  });
 }
 function factKey(m){return [m.source?.book,m.cr,m.hp,...abilities.map(k=>m.stats?.[k]?.score)].join('/');}
+// The Strahd supplement references the original Abbot by name. Preserve
+// its pre-audit fields for that clone only, without modifying the source actor.
+const campaignBases=new WeakMap();
+function supplementBases(map){
+ const bases=new Map(map);
+ for(const [key,m] of bases)if(campaignBases.has(m))bases.set(key,{...m,...campaignBases.get(m)});
+ return bases;
+}
 function applyFacts(m,manifest){
  if(!m._foundryRaw||m._customMonster||m.source?.rules!=='2014')return m;
  const entry=manifest?.[m.uuid?.split('.').pop()];
  if(!entry||entry.key!==factKey(m))return m;
+ if(m.uuid?.endsWith('.3tROzQYFTK2NH6wD')&&m.source.book==='CoS'&&!campaignBases.has(m)){
+  campaignBases.set(m,{damage_resistances:m.damage_resistances,damage_immunities:m.damage_immunities});
+ }
  if(entry.ac===m.ac)m.acOrigin=entry.armor;
  if(entry.tags)m.subtype=entry.tags;
  if(entry.alternateCR)m.alternateCR=entry.alternateCR;
@@ -277,5 +288,5 @@ function abilityHint(m,key){
  const value=(field,label)=>list(m[field]).find(s=>s.startsWith(label+' '))?.slice(label.length+1)||bonus;
  return [abilityLabels[key]+' '+bonus,'Спасбросок '+value('saves',abilityLabels[key]),...skillMap[key].map(k=>skillLabels[k]+' '+value('skills',skillLabels[k]))].join(' · ');
 }
-root.Bestiary={applyFacts,factKey,parseHP,reconcileCatalogue,abilityHint,applyStructure,renderText,clean,esc,chips,list,organize,enrich,srdKey,languageText,skillLabels};if(typeof module!=='undefined'&&module.exports)module.exports=root.Bestiary;
+root.Bestiary={applyFacts,supplementBases,factKey,parseHP,reconcileCatalogue,abilityHint,applyStructure,renderText,clean,esc,chips,list,organize,enrich,srdKey,languageText,skillLabels};if(typeof module!=='undefined'&&module.exports)module.exports=root.Bestiary;
 })(typeof globalThis!=='undefined'?globalThis:window);

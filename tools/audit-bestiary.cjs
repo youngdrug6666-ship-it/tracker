@@ -33,12 +33,16 @@ function supplements(data){
 }
 async function run(){
  const data=await R.load(),{raw,map,catalogue,rows}=data,source=H.sources(param('--sources'));
- const pack=supplements(data);
+ const pack=supplements(data.forSupplements);
+ const displayed=new Map(map),library=catalogue.slice();
+ require('../bestiary-hp').install(displayed,library,raw,R.json('summons-2014.json'));
+ const linked=new Map([...displayed.values()].filter(m=>m._summon).map(m=>[m._summon.id,m]));
  const spells=C.build(raw.spells,R.json('spell-metadata.json'),F),aliases=R.json('spell-aliases.json');
  const stock=[...map.values()],custom=[...pack.strahd,...pack.express,...pack.belozvon],issues=[],fixes=[];
  const names=new Set(raw.monsters.map(m=>m.name)),actorIds=new Set(raw.monsters.map(m=>m.uuid.split('.').pop()));
  const images=new Set(fs.readdirSync(path.join(R.root,'images')).map(f=>'images/'+f));
  const users=new Set(custom.map(m=>m.name));
+ const hpTable=new Map(R.json('bestiary-hp.json').map(r=>[r.id,r]));
  const factTable=R.json('bestiary-facts.json');
  const manifest=R.json('bestiary-structure-source.json'),snapshot=new Map(manifest.map(m=>[m.source+'|'+H.norm(m.name),m]));
  const external=[],matched=[],srd=[],cached=[],subset=[],count={entry:0,spellRef:0,attack:0,dc:0},folderList=R.json('campaign_folders.json').folders;
@@ -90,7 +94,18 @@ async function run(){
    const expected=xp[m.cr]??({0.125:25,0.25:50,0.5:100})[m.cr];
    if(expected!==m.xp&&!(m.cr===0&&m.xp===0))flag('xp',1,[m.xp,expected]);
    const hp=B.parseHP(m.hpFormula);
-   if(hp&&hp.average!==Number(m.hp))flag('hp-average',1,[m.hpFormula,m.hp]);
+   const decision=hpTable.get(m.uuid.split('.').pop());
+   const reviewed=decision&&decision.name===m.name&&decision.key===B.factKey(m)&&decision.dice===m.hpFormula&&decision.ac===m.ac;
+   if(m._hpReview){
+    fixes.push([m.name,'hp-'+m._hpReview.decision,m.hp,m.hpFormula]);
+    if(m._hpReview.sourceCR===m.cr&&m.xp===100)fixes.push([m.name,'cr-xp',m.cr,m.xp]);
+   }
+   if(reviewed&&linked.has(decision.id)&&decision.decision==='local-form'){
+    fixes.push([m.name,'hp-summon',linked.get(decision.id)._summon.rule]);
+   }else if(hp&&hp.average!==Number(m.hp)){
+    const category=reviewed&&['local-form','unattributed','outside','conflict','insufficient'].includes(decision.decision)?decision.decision:null;
+    flag(category?'hp-'+category:'hp-average',category?4:1,[m.hpFormula,m.hp]);
+   }
    for(const field of ['skills','saves'])for(const part of B.list(m[field])){
     const parsed=part.match(/^(.+?) ([+-]?\d+)$/),ab=parsed&&skillKey(parsed[1]);
     if(!ab||![0,1,2].some(n=>Number(parsed[2])===m.stats[ab]?.mod+m.profBonus*n))flag(field,4,part);
@@ -144,7 +159,8 @@ async function run(){
   if(!m.spells?.length&&all.some(i=>/^(?:Заклинания|Врождённые заклинания|Колдовство)$/i.test(i.name)))flag('caster-review',4);
   for(const k of ['damage_resistances','damage_immunities','damage_vulnerabilities','condition_immunities']){
    const base=data.primary.get(m.name.toLowerCase())?.[k];
-   if(base&&base!=='—'&&!m[k])flag('defense-lost',4,k);
+   const replacement=factTable[m.uuid.split('.').pop()]?.changes?.[k];
+   if(base&&base!=='—'&&!m[k]&&!(replacement?.[0]&&replacement[1]===''&&m[k]===''))flag('defense-lost',4,k);
   }
   const x=source.get(m),s=source.srd(m),cache=snapshot.get(m.source?.book+'|'+H.norm(H.english(m)));
   if(cache&&H.number(cache.cr)===m.cr&&cache.hp===m.hp&&cache.stats?.every((v,i)=>v===m.stats[H.stats[i]].score))cached.push(m.name);
@@ -165,7 +181,10 @@ async function run(){
    const value=k==='cr'?H.number(x.cr):k==='hp'?x.hp?.average:x[k];
    if(!Number.isFinite(value))continue;
    checked++;
-   if(actual!==value)flag('source-'+k,4,[actual,value]);
+   if(actual!==value){
+    const checked=k==='hp'&&m._hpReview?.decision==='value'&&m._hpReview.original===value;
+    flag('source-'+k,checked?2:4,[actual,value]);
+   }
   }
   if(x.ac?.some(a=>Number.isFinite(a.ac??a))){
    checked++;
@@ -174,7 +193,10 @@ async function run(){
   if(checked){external.push(m.name);if(x.copied)subset.push(m.name);}
   if(!H.match(m,x))continue;
   matched.push(m.name);
-  if(x.hp.formula&&B.parseHP(x.hp.formula)?.formula!==B.parseHP(m.hpFormula)?.formula)flag('source-hp-formula',4,x.hp.formula);
+  if(x.hp.formula&&B.parseHP(x.hp.formula)?.formula!==B.parseHP(m.hpFormula)?.formula){
+   const checked=m._hpReview?.dice===B.parseHP(x.hp.formula)?.formula;
+   flag('source-hp-formula',checked?2:4,x.hp.formula);
+  }
   for(const [k,label] of Object.entries(H.modes)){
    const n=x.speed?.[k]?.number??x.speed?.[k];
    if(n>0&&!m.speed.includes(label+' '+n+' '))flag('source-speed',4,[k,n]);
@@ -210,6 +232,8 @@ async function run(){
   coverage:{raw:raw.monsters.length,catalogueRows:rows.length,details:stock.length,catalogue:catalogue.length,additional:custom.length,total:custom.length+stock.length,strahd:pack.strahd.length,express:pack.express.length,belozvon:pack.belozvon.length,txt:data.custom.length,...count},
   comparison:{external:allSources.length,srd:srd.length,book:external.length,partialCopies:subset.length,exact:matched.length,cachedOnlyCheck:cached.length,books:source.books.length},
   folders:{empty,duplicateLabels:[...new Set(folderList.filter((v,i)=>folderList.indexOf(v)!==i))],unreferencedLabels:[...new Set(folderList.filter(v=>!stock.some(m=>m.source?.book===v)))]},
+  summons:{profiles:linked.size,restored:displayed.size-map.size,displayed:library.length+custom.length},
+  hpReview:{original:hpTable.size,applied:stock.filter(m=>m._hpReview).length,linkedForms:fixes.filter(f=>f[1]==='hp-summon').length,decisions:tally([...hpTable.values()].map(r=>r.decision))},
   flags:{total:issues.length,records:new Set(issues.map(x=>x.name)).size,byLevel:tally(issues.map(i=>i.level)),byKind:tally(issues.map(i=>i.kind))},
   applied:tally(fixes.map(f=>f[1]))
  };

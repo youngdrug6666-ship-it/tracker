@@ -1091,7 +1091,8 @@ html{scrollbar-gutter:stable}
 <div class="modal" id="customModal" style="display:none;"><div class="modal-inner" style="background:#202b33; padding:28px; border-radius:48px; width:420px;"><h3>🐉 Создание монстра</h3><input id="customName" placeholder="Имя"><div><label>КД</label><input id="customAC" type="number" value="14"></div><div><label>Формула ХП</label><input id="customHPFormula" value="6d8+12"></div><div><label>Бонус иниц</label><input id="customInit" type="number" value="1"></div><button id="customCancel">Отмена</button><button id="customAdd">Добавить</button></div></div>
 
 <link rel="stylesheet" href="bestiary.css?v=audit-2014.1">
-<script src="bestiary.js?v=audit-2014.1"></script>
+<script src="bestiary.js?v=audit-2014.2"></script>
+<script src="bestiary-hp.js?v=1"></script>
 <script src="foundry-data.js?v=audit-2014.1"></script>
 <script src="lss-engine.js?v=audit-2014.1"></script>
 <script src="combat-labels.js?v=audit-2014.1"></script>
@@ -1102,7 +1103,7 @@ html{scrollbar-gutter:stable}
 <script src="combat-history.js?v=1"></script>
 <script src="creature-import.js?v=1"></script>
 <script src="monster-builder.js?v=defenses-5"></script>
-<script src="combat-rules.js?v=1"></script>
+<script src="combat-rules.js?v=2"></script>
 <script src="encounter-tools.js?v=1"></script>
 <script src="monster-mechanics.js?v=audit-2014.1"></script>
 <script src="strahd-supplements.js?v=3"></script>
@@ -1120,7 +1121,7 @@ html{scrollbar-gutter:stable}
 <script defer src="audio-defaults.js?v=2"></script>
 <script defer src="audio-player.js?v=audit-2014.1"></script>
 <link rel="stylesheet" href="audio-player.css?v=audit-2014.1">
-<link rel="stylesheet" href="combat-ui.css?v=1">
+<link rel="stylesheet" href="combat-ui.css?v=2">
 <script>
    (async function(){
     // ========== Глобальные данные ==========
@@ -1459,6 +1460,25 @@ function getFolderPlainName(type) {
         }
         return text.charAt(0).toUpperCase()+text.slice(1);
     }
+    function addFromBestiary(row,count,selectedHP,summon){
+        const full=fullMonstersMap.get(row.name.toLowerCase());
+        const review=BestiaryHP.review(full);
+        const hpFixed=selectedHP??(review&&!review.formula?full.hp:null);
+        for(let i=0;i<count;i++)addCombatant({name:row.name,ac:summon?.ac??row.ac,hpFormula:row.hpFormula,hpFixed,summon,
+            initBonus:row.initBonus,isMonster:true,avatar:full?.image||null,speed:extractSpeedValue(full?.speed)},true);
+        renderCombat();saveCurrentStateToSession();
+    }
+    function configureSummon(row,multiple=false,slot,done){
+        const full=fullMonstersMap.get(row.name.toLowerCase()),r=BestiaryHP.review(full);
+        if(!r?.rule)return;
+        BestiaryHP.configure(full,multiple,(count,hp,params)=>{
+            const choice=r.choices?.[params.form];
+            const variant=choice&&fullMonstersMap.get(choice.toLowerCase());
+            const linked=variant&&BestiaryHP.review(variant)?.parent===r.id&&monstersLibrary.find(m=>m.name===choice);
+            addFromBestiary(linked||row,count,hp,params);
+            done?.(params);
+        },slot);
+    }
     function monsterFilterData(m){const full=fullMonstersMap.get(m.name.toLowerCase())||{};const raw=normalizeMonsterInlineText(full.type).toLowerCase();const types={'гуманоид':'Гуманоид','нежить':'Нежить','животное':'Зверь','зверь':'Зверь','конструкция':'Конструкт','конструкт':'Конструкт','custom':'Особый'};return {type:types[raw]||(raw?raw.charAt(0).toUpperCase()+raw.slice(1):'Не указан'),size:translateSize(full.size),alignment:catalogueAlignment(full.alignment),source:sourceKey(full.source)};}
 
     function normalizeBestiaryFolders(){
@@ -1477,7 +1497,7 @@ function getFolderPlainName(type) {
         fillCatalogueFilter('crFilter',monstersLibrary.map(m=>m.cr),'Любая опасность',x=>'CR '+x);
         const data=monstersLibrary.map(m=>{
             const meta=monsterFilterData(m);
-            catalogueCache.set(m,{meta,search:searchNormalize(m.name)});
+            catalogueCache.set(m,{meta,search:searchNormalize(m.name+(m.summon?' призыв '+(BestiaryHP.review(fullMonstersMap.get(m.name.toLowerCase()))?.rule?.level||''):''))});
             return meta;
         });
         for(const [id,key,title] of [['monsterTypeFilter','type','Все виды'],['monsterSizeFilter','size','Все размеры'],['monsterAlignmentFilter','alignment','Любое мировоззрение'],['monsterSourceFilter','source','Все источники']])fillCatalogueFilter(id,data.map(m=>m[key]),title,key==='source'?x=>sourceTitles[x]||x:x=>x);
@@ -1522,7 +1542,7 @@ function getFolderPlainName(type) {
         const pageSize=80;
         function appendPage(target,items,offset=0){
             let html=items.slice(offset,offset+pageSize).map((m,i)=>`<div class="monster-item" data-row="${i+offset}">
-              <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:.76rem">КД ${m.ac} · ♥ ${m.hpAvg} · Иниц. ${Number(m.initBonus)>=0?'+':''}${m.initBonus} · ПО ${m.cr??'—'}</span></div>
+              <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:.76rem">КД ${m.acLabel||m.ac} · ♥ ${m.scalingHP?'по уровню':m.hpAvg} · Иниц. ${Number(m.initBonus)>=0?'+':''}${m.initBonus} · ${m.summon?'Призыв':('ПО '+(m.cr??'—'))}</span></div>
               <button class="info-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Подробная информация">Инфо</button>
               <button class="add-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Добавить в бой · Shift + щелчок добавит несколько">＋ Добавить</button>
             </div>`).join('');
@@ -1536,11 +1556,8 @@ function getFolderPlainName(type) {
                 if(!row||!monstersReady)return;
                 const m=items[Number(row.dataset.row)];
                 if(!e.target.closest('.add-btn'))return showMonsterDetails(m.name);
-                const full=fullMonstersMap.get(m.name.toLowerCase());
-                const add=count=>{
-                    for(let n=0;n<count;n++)addCombatant({name:m.name,ac:m.ac,hpFormula:m.hpFormula,initBonus:m.initBonus,isMonster:true,avatar:full?.image||null,speed:extractSpeedValue(full?.speed)},true);
-                    renderCombat();saveCurrentStateToSession();
-                };
+                const add=count=>addFromBestiary(m,count);
+                if(m.scalingHP)return configureSummon(m,e.shiftKey);
                 if(!e.shiftKey)return add(1);
                 const dlg=document.createElement('dialog');
                 dlg.className='count-dialog';
@@ -1854,7 +1871,7 @@ async function loadCustomMonstersTXT() {
         const [rawData,verifiedDefenses,facts,srdData,structureData]=await Promise.all([
             FoundryData.load(),
             fetchJsonWithFallback(['monster-defenses.json?v=1']).catch(()=>({})),
-            fetchJsonWithFallback(['bestiary-facts.json?v=1']).catch(()=>({})),
+            fetchJsonWithFallback(['bestiary-facts.json?v=2']).catch(()=>({})),
             fetchJsonWithFallback(['bestiary-srd.json']).catch(()=>[]),
             fetchJsonWithFallback(['bestiary-structure.json?v=1']).catch(()=>[])
         ]);
@@ -2117,16 +2134,22 @@ function findSpellById(id) {
             if(text){target.dataset.tooltip=text;target.tabIndex=0;}
             else{delete target.dataset.tooltip;target.removeAttribute('tabindex');}
         };
-        document.getElementById('detailAC').textContent = full.ac || '?';
+        document.getElementById('detailAC').textContent = BestiaryHP.armorLabel(BestiaryHP.review(full)?.rule)||full.ac||'?';
         document.getElementById('detailSpeed').innerHTML = Bestiary.chips(full.speed);
-        const hp=Bestiary.parseHP(full.hpFormula);
-        document.getElementById('detailHP').textContent = (full.hpAvg||full.hp||'?') + (hp?.formula.includes('d')?' ('+hp.formula+')':'');
-        document.getElementById('detailCR').textContent = full.cr ?? '?';
+        const hp=Bestiary.parseHP(full.hpFormula),hpNote=BestiaryHP.description(full);
+        document.getElementById('detailHP').textContent = BestiaryHP.review(full)?.rule?'по уровню':(full.hpAvg||full.hp||'?') + (hp?.formula.includes('d')?' ('+hp.formula+')':'');
+        document.getElementById('detailCR').textContent = full._summon&&!full._customMonster?'—':full.cr??'?';
         document.getElementById('detailType').textContent = [normalizeMonsterInlineText(full.type),full.subtype].filter(Boolean).join(' · ') || '?';
         hint(document.getElementById('detailAC').parentElement,full.acOrigin?'Базовый КД '+full.ac+' · '+full.acOrigin:'');
         hint(document.getElementById('detailSpeed').parentElement,full.speed);
         hint(document.getElementById('detailCR').parentElement,full.alternateCR);
-        hint(document.getElementById('detailHP').parentElement,hp?'Среднее по формуле '+hp.formula+' — '+hp.average:'');
+        hint(document.getElementById('detailHP').parentElement,hpNote||(hp?'Среднее по формуле '+hp.formula+' — '+hp.average:''));
+        if(hpNote){
+            const info=document.createElement('small');
+            info.className='bestiary-data-note hp-source-note';
+            info.textContent=hpNote;
+            sourceInfo.append(info);sourceInfo.hidden=false;
+        }
         document.getElementById('detailSizeAlign').innerText = `${translateSize(full.size)} / ${translateAlignment(full.alignment)}`;
         document.getElementById('detailSenses').innerHTML = Bestiary.chips(full.senses) + (full._sensesUnverified ? '<small class="bestiary-data-note">Особые чувства отсутствуют в надёжном источнике</small>' : '');
         document.getElementById('detailLanguages').innerText = normalizeMonsterListField(full.languages, 'languages') || '—';
@@ -2134,7 +2157,7 @@ function findSpellById(id) {
         document.getElementById('detailSkills').innerHTML = Bestiary.chips(full.skills);
         const profBonus = getMonsterProfBonus(full);
         document.getElementById('detailProfBonus').innerText = Number.isFinite(profBonus) ? `+${profBonus}` : '—';
-        document.getElementById('detailXP').innerText = full.xp ?? '—';
+        document.getElementById('detailXP').innerText = full._summon&&!full._customMonster?'—':full.xp??'—';
         const detailStats=document.getElementById('detailStats');
         const detailAbilities=featTarget?.stats?{...full,stats:featTarget.stats}:full;
         detailStats.replaceChildren();
@@ -2149,8 +2172,8 @@ function findSpellById(id) {
             detailStats.append(cell);
         }
         document.getElementById('detailVulner').innerText = translateList(extractString(full.damage_vulnerabilities), 'damage') || '—';
-        document.getElementById('detailResist').innerText = translateList(extractString(StrahdCampaign.defenses(featTarget,full).damage_resistances), 'damage') || '—';
-        document.getElementById('detailImmun').innerText = translateList(extractString(StrahdCampaign.defenses(featTarget,full).damage_immunities), 'damage') || '—';
+        document.getElementById('detailResist').innerText = translateList(extractString(BestiaryHP.traits(StrahdCampaign.defenses(featTarget,full),featTarget).damage_resistances), 'damage') || '—';
+        document.getElementById('detailImmun').innerText = translateList(extractString(BestiaryHP.traits(StrahdCampaign.defenses(featTarget,full),featTarget).damage_immunities), 'damage') || '—';
         document.getElementById('detailCondImmun').innerText = translateList(extractString(full.condition_immunities), 'conditions') || '—';
         
         // Функция для рендеринга списка действий/особенностей
@@ -2566,6 +2589,25 @@ function findSpellById(id) {
             '<div class="spell-description">'+renderSpellDescription(spell.description)+(spell.higherLevel?'<h4>На больших уровнях</h4>'+renderSpellDescription(spell.higherLevel):'')+'</div>';
         document.getElementById('spellDetailContent').innerHTML = spellCastControls(spell)+html;
         bindSpellCast(spell);
+        const summon=BestiaryHP.forSpell(spell,fullMonstersMap);
+        if(summon){
+            const box=document.createElement('div');
+            box.className='summon-action';
+            const btn=document.createElement('button'),note=document.createElement('span');
+            btn.type='button';btn.className='btn';
+            btn.textContent='＋ В бой · '+summon.name.split(' / ')[0];
+            note.textContent='Расчёт ХП и КД для выбранного круга. Ячейка не списывается.';
+            note.setAttribute('role','status');
+            btn.onclick=()=>{
+                const slot=document.querySelector('#spellCastForm [name=slot]')?.value;
+                const row=monstersLibrary.find(m=>m.name===summon.name);
+                if(row)configureSummon(row,false,Number(slot?.replace('coven-','')),result=>{
+                    note.textContent='Добавлено в бой · '+result.hp+' ХП · КД '+result.ac+'. Ячейка не списана.';
+                });
+            };
+            box.append(btn,note);
+            document.querySelector('#spellDetailContent .spell-subtitle').before(box);
+        }
         document.querySelectorAll('#spellDetailContent .spell-link').forEach(link => {
             bindSpellHint(link);
             link.onclick = (e) => {
@@ -2666,7 +2708,7 @@ function findSpellById(id) {
     // ========== Основные функции трекера ==========
     function addCombatant(data,defer=false) {
         const sourceActor=data.isMonster&&fullMonstersMap.get(data.name?.toLowerCase());
-        const fixed=sourceActor?.fixedHp;
+        const fixed=sourceActor?.fixedHp??data.hpFixed;
         let hpResult = fixed ? {total:fixed,rolls:[]} : data.isMonster ? rollHP(data.hpFormula) : { total: data.maxHp || 30, rolls: [], formula: data.hpFormula };
         let hp = hpResult.total;
                 let spellSlots = {};
@@ -2688,7 +2730,9 @@ function findSpellById(id) {
 }
         let newChar = {
             id: nextId++, sourceName: data.isMonster ? data.name : undefined, name: data.name || "Существо", race: data.race || "", class: data.class || "", ac: data.ac || 12,
-            maxHp: hp, currentHp: hp, tempHp: 0, hpFormula: data.hpFormula || null,
+            maxHp: hp, currentHp: hp, tempHp: 0, hpFormula: data.hpFixed ? null : data.hpFormula || null,
+            ...(data.hpFixed ? {fixedBestiaryHP:true} : {}),
+            ...(data.summon ? {summon:data.summon} : {}),
             initBonus: data.initBonus || 0, initiative: 0,
             speed: Number(data.speed) || null,
             conditions: new Set(), exhaustion: 0, isMonster: !!data.isMonster, isAlly:!!sourceActor?.peaceful, log: [], avatar: data.avatar || null,
@@ -2697,6 +2741,11 @@ function findSpellById(id) {
             heroData: data.heroData,
             spellSlots: spellSlots
         };
+        if(data.summon){
+            const r=BestiaryHP.review(sourceActor);
+            if(r?.rule)newChar.stats=structuredClone(sourceActor.stats);
+            if(r?.rule?.forms&&data.summon.form)newChar.name=data.name.split(' / ')[0]+' · '+data.summon.form;
+        }
         if (data.isMonster && hpResult.rolls.length) {
             let rollsStr = hpResult.rolls.join(' + ');
             let totalMsg = `${rollsStr}${hpResult.formula.includes('+') ? ' + ' + hpResult.formula.split('+')[1] : ''} = ${hp}`;
@@ -2754,7 +2803,7 @@ function openBatchDamage(first,cast=null){
  const defenses=combatants.map(c=>{
    const full=c.isMonster&&fullMonstersMap.get((c.sourceName||c.name).toLowerCase());
    if(!full)return {};
-   const traits=StrahdCampaign.defenses(c,full);
+   const traits=BestiaryHP.traits(StrahdCampaign.defenses(c,full),c);
    return Object.fromEntries(['damage_immunities','damage_resistances','damage_vulnerabilities'].map(k=>[k,translateList(extractString(traits[k]),'damage')]));
  });
  const visible=r=>side==='all'||sideOf(combatants[r.dataset.i])===side;
@@ -3083,7 +3132,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             const cardSenses=c.isMonster?`${Number.isFinite(monsterPassive)&&monsterPassive>0?`<span data-tooltip="${escapeHtml(monsterSenses||'Пассивное восприятие')}"><i class="fa-solid fa-eye"></i> Воспр. ${monsterPassive}</span>`:''}${monsterSight?`<span data-tooltip="${escapeHtml(monsterSenses)}"><i class="fa-solid fa-moon"></i> Тёмное зрение${monsterSight[1]?' '+monsterSight[1]+' фт':''}</span>`:''}`:`<button type="button" class="hero-passive" title="Пассивное восприятие · нажмите, чтобы изменить" aria-label="Изменить пассивное восприятие: ${HeroCard.passivePerception(c)}"><i class="fa-solid fa-eye"></i> Воспр. ${HeroCard.passivePerception(c)}</button>`;
             let statsHtml = '';
             if (!c.isMonster || ['str','dex','con','int','wis','cha'].every(k=>Number.isFinite(Number(c.stats?.[k]?.score)))) statsHtml = HeroCard.summaryStats(c);
-            if(monsterFull){const defenses=[['damage_vulnerabilities','Уязвимости','fa-heart-crack','damage'],['damage_resistances','Сопротивления','fa-shield-halved','damage'],['damage_immunities','Иммунитеты к урону','fa-shield','damage'],['condition_immunities','Иммунитеты к состояниям','fa-heart-circle-check','conditions']];statsHtml+=`<div class="monster-defenses">${defenses.map(([key,label,icon,kind])=>{const value=translateList(extractString(StrahdCampaign.defenses(c,monsterFull)[key]),kind);return value&&value!=='—'?`<button type="button" aria-label="${label}" data-tooltip="${escapeHtml(label+': '+value)}"><i class="fa-solid ${icon}"></i><span>${label==='Уязвимости'?'Уязв.':label==='Сопротивления'?'Сопр.':label==='Иммунитеты к урону'?'Иммун.':'Состояния'}</span></button>`:'';}).join('')}</div>`;}
+            if(monsterFull){const defenses=[['damage_vulnerabilities','Уязвимости','fa-heart-crack','damage'],['damage_resistances','Сопротивления','fa-shield-halved','damage'],['damage_immunities','Иммунитеты к урону','fa-shield','damage'],['condition_immunities','Иммунитеты к состояниям','fa-heart-circle-check','conditions']];statsHtml+=`<div class="monster-defenses">${defenses.map(([key,label,icon,kind])=>{const value=translateList(extractString(BestiaryHP.traits(StrahdCampaign.defenses(c,monsterFull),c)[key]),kind);return value&&value!=='—'?`<button type="button" aria-label="${label}" data-tooltip="${escapeHtml(label+': '+value)}"><i class="fa-solid ${icon}"></i><span>${label==='Уязвимости'?'Уязв.':label==='Сопротивления'?'Сопр.':label==='Иммунитеты к урону'?'Иммун.':'Состояния'}</span></button>`:'';}).join('')}</div>`;}
             const featResists=FeatRules.resistances(c);if(c.isMonster&&featResists.length)statsHtml+=`<div class="monster-defenses"><button type="button" data-tooltip="${escapeHtml('Сопротивления от черт: '+featResists.join(', '))}">🛡 Черты</button></div>`;
             let spellHtml = '';
             let dc=c.spellSaveDC,attack=c.spellAttack;
@@ -3137,7 +3186,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                     ${isCurrent&&c.rechargePending?.length?'<button class="recharge-reminder" data-tooltip="'+escapeHtml(c.rechargePending.map(k=>k.split('|').slice(1).join('|')).join(' · '))+'">Бросьте к6 · перезарядка ('+c.rechargePending.length+')</button>':''}
                     ${concentrationHtml}
                     <div class="hp-panel">
-                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="Урон / лечение" inputmode="numeric" data-tooltip="Урон или лечение · колесо ±1 · Shift + колесо ±5"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон · Enter"><i class="fa-solid fa-khanda"></i></button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение"><i class="fa-solid fa-heart-pulse"></i></button>${c.isMonster ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="Урон / лечение" inputmode="numeric" data-tooltip="Урон или лечение · колесо ±1 · Shift + колесо ±5"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон · Enter"><i class="fa-solid fa-khanda"></i></button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение"><i class="fa-solid fa-heart-pulse"></i></button>${c.isMonster && !c.fixedBestiaryHP ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
                         <div><span>❤️ </span><input class="hp-input" data-id="${c.id}" value="${c.currentHp}" data-tooltip="Текущие хиты">/<input class="max-hp-input" data-id="${c.id}" value="${c.maxHp}" data-tooltip="Максимум хитов"></div>
                         <div><span><i class="fa-solid fa-heart-circle-plus"></i> Врем </span><input class="temp-input" data-id="${c.id}" value="${c.tempHp}" data-tooltip="Временные хиты"></div>
                         <button class="remove-btn" data-id="${c.id}" data-tooltip="Удалить персонажа"><i class="fa-solid fa-trash"></i></button>
@@ -3215,7 +3264,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 cardDiv.querySelector(`.quarter-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, Math.floor(val/4)); };
                 cardDiv.querySelector(`.double-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, val*2); };
                 cardDiv.querySelector(`.heal-btn[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyHeal(c, val); };
-                if (c.isMonster) cardDiv.querySelector(`.random-hp[data-id="${c.id}"]`).onclick = () => randomizeHealth(c);
+                if (c.isMonster && !c.fixedBestiaryHP) cardDiv.querySelector(`.random-hp[data-id="${c.id}"]`).onclick = () => randomizeHealth(c);
             }
             cardDiv.querySelector(`.remove-btn[data-id="${c.id}"]`).onclick = () => { const current=combatants[currentTurnIndex];SpellEffects.leaveCombat(combatants,c);combatants = combatants.filter(x=>x!==c);if(current!==c)currentTurnIndex=Math.max(0,combatants.indexOf(current));else if(currentTurnIndex>=combatants.length)currentTurnIndex=0; renderCombat(); saveCurrentStateToSession(); };
             cardDiv.querySelectorAll(`.condition-badge[data-id="${c.id}"]`).forEach(badge => badge.onclick = (e) => { e.stopPropagation(); toggleCondition(c, badge.dataset.cond); });
@@ -3364,7 +3413,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         const panel = document.getElementById('bestiaryPanel');;
         const toggleBtn = document.getElementById('toggleBtn');
         if (burgerMenu && !e.target.closest('#burgerMenuBtn') && !e.target.closest('#burgerMenu')) burgerMenu.classList.remove('open');
-        if (panel && panel.classList.contains('open') && !e.target.closest('.modal') && !panel.contains(e.target) && e.target !== toggleBtn && !toggleBtn.contains(e.target)) {
+        if (panel && panel.classList.contains('open') && !e.target.closest('.modal, .summon-hp') && !panel.contains(e.target) && e.target !== toggleBtn && !toggleBtn.contains(e.target)) {
             panel.classList.remove('open');
             document.getElementById('trackerArea').classList.remove('shifted');
         }
@@ -3470,13 +3519,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         loadFullMonstersJSON(),
         loadNPCSpells(),
         loadSpells(),
-        loadUuidMap()   // <-- обязательно!
-     ]).then(async () => {
+        loadUuidMap(),
+        fetchJsonWithFallback(['bestiary-hp.json?v=1']).catch(()=>[]),
+        fetchJsonWithFallback(['summons-2014.json?v=1']).catch(()=>[])
+     ]).then(async ([,,,,,hpReview,summons]) => {
         monstersLibrary=Bestiary.reconcileCatalogue(monstersLibrary,fullMonstersMap);
         try{
             const response=await fetch('strahd-supplements.json?v=4');
             if(!response.ok)throw new Error('HTTP '+response.status);
-            const report=StrahdSupplements.prepare(await response.json(),fullMonstersMap,monstersLibrary,parseSpellSlots,npcSpellsMap);
+            const report=StrahdSupplements.prepare(await response.json(),Bestiary.supplementBases(fullMonstersMap),monstersLibrary,parseSpellSlots,npcSpellsMap);
             const spawnBase=[...fullMonstersMap.values()].find(m=>/\/\s*Vampire Spawn\s*$/i.test(m.name));
             if(spawnBase)report.records.push(...CoffinSpawnVariants.build(spawnBase));
             else report.missing.push({baseName:'Порождение вампира / Vampire Spawn'});
@@ -3507,6 +3558,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 registerCustomMonster(actor);
             }
         }catch(error){npcReport.textContent='Не удалось загрузить Белозвон: '+error.message;}
+        BestiaryHP.apply(fullMonstersMap,monstersLibrary,hpReview);
+        BestiaryHP.install(fullMonstersMap,monstersLibrary,await FoundryData.load(),summons);
         monstersReady=true;loadSavedCustomMonsters();document.getElementById('npcChoose').disabled=false;initFilters();renderBestiary();document.getElementById('addCustomMonsterBtn').disabled=false;
         renderCombat();
         adjustMobileSticky();

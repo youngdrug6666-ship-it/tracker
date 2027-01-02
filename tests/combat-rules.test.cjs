@@ -7,6 +7,11 @@ assert.equal(rules.damage(31,1,'дробящий',d).amount,31);
 assert.ok(rules.damage(31,1,'колющий',d).reasons.includes('проверьте условия'));
 assert.equal(rules.damage(31,1,'яд',d).amount,0);
 assert.equal(rules.damage(31,.5,'излучение',d).amount,30);
+for(const [type,defense] of [['рубящий','дробящему, колющему и режущему'],['электричество','молния (кольцо)'],['звук','гром (щит)'],['кислота','см. Драконья устойчивость']]){
+ const result=rules.damage(31,1,type,{damage_immunities:defense});
+ assert.equal(result.amount,31);
+ assert.ok(result.reasons.includes('проверьте условия'));
+}
 assert.equal(rules.preview({currentHp:40,tempHp:8,strahdBoss:{heartExists:true,heartHp:20,armor:true,armorHp:5}},40,false),33);
 const all=[1,2,3,4,5].map(id=>({id,initiative:8,currentHp:25,ac:11,name:'Hero '+id,conditions:new Set(),spellSlots:{1:{used:0,max:2},3:{used:0,max:1}},isMonster:true}));
 const [caster,target]=all;

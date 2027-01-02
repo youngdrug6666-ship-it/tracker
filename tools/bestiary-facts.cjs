@@ -3,6 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const B=require('../bestiary.js');
+const D=require('./conditional-defenses.cjs');
 const revision='0f39b6990933ece4bd4f3a608f741eefd26a9723';
 const dirs={TCoE:'TCE','MCV4EC (MTG)':'MCV4EC','D&D:HaT':'HAT-TG'};
 const book=m=>dirs[m.source?.book]||m.source?.book;
@@ -24,6 +25,7 @@ function sources(dir){
    continue;
   }
   if(data.revision!==revision||!data.monsters?.length)throw Error('Unexpected cache file '+file);
+  if(data.format!==2)throw Error('Missing 2014 inheritance metadata. Run python tools/bestiary-sources.py '+dir);
   for(const x of data.monsters){
    const id=key(x.source,x.name);db.set(id,db.has(id)?null:x);
   }
@@ -95,9 +97,17 @@ const aliases={
  'Obscuring Mist':'Скрывающий туман','Second Wind':'Второе дыхание'
 };
 const bare=name=>name?.replace(/\s*[({].*$/,'').trim();
-function facts(m,x,original){
- if(!match(m,x))return;
+function defenseMatch(m,x,source){
+ return D.resolve(m,x,source,{match,book,english,norm,stats,number});
+}
+function facts(m,x,original,source){
  const result={},changes={};
+ const checked=defenseMatch(m,x,source);
+ if(checked)D.correct(m,checked,result,changes);
+ if(!match(m,x)){
+  if(Object.keys(changes).length)return {key:B.factKey(m),...result,changes};
+  return;
+ }
  // Only restore an empty field from the project's original Russian export.
  if(original?.name===m.name&&original.hp===m.hp&&original.cr===m.cr&&stats.every(k=>original.stats?.[k]?.score===m.stats[k].score)){
   for(const section of ['actions','features','reactions','bonus_actions'])for(const i of m[section]){
@@ -105,9 +115,6 @@ function facts(m,x,original){
    const candidates=(original[section]||[]).filter(old=>old.name===i.name&&old.description);
    if(candidates.length===1)(result.restored??=[]).push([section,i.name,candidates[0].description]);
   }
- }
- if(!m.damage_resistances&&x.resist?.some(g=>g.special?.includes("matching the animated breath's form"))){
-  changes.damage_resistances=['','Урон, соответствующий форме существа (кислота, холод, огонь, электричество или яд)'];
  }
  for(const [type,section] of [['reaction','reactions'],['bonus','bonus_actions']]){
   for(const entry of x[type]||[]){
@@ -134,25 +141,6 @@ function facts(m,x,original){
   const cost=matches.length===1&&matches[0].name.match(/\(Costs (\d+) Actions\)/i);
   if(cost)(result.mythicCost??=[]).push([option.name,Number(cost[1])]);
  }
- for(const [k,field] of Object.entries(defenses)){
-  const group=x[k]?.find(g=>g?.[k]?.slice().sort().join('/')==='bludgeoning/piercing/slashing');
-  const current=m[field];
-  if(!group||!current)continue;
-  const note=group.note||'';
-  if(/nonmagical/.test(note)&&!/дробящ/i.test(current)){
-   result.warning='В '+x.source+' указана дополнительная защита от немагического дробящего, колющего и рубящего урона. Сверьте с версией приключения.';
-  }
-  if(group.preNote==='nonmagical'&&note==='(from stoneskin)'&&current.includes('с каменной кожей')){
-   changes[field]=[current,current.replace('дробящий, колющий, рубящий; ','')];
-   continue;
-  }
-  if(!/^(from nonmagical attacks|that is nonmagical)/.test(note)||!/(?:^|; )дробящий, колющий, рубящий$/.test(current))continue;
-  let suffix=note==='that is nonmagical'?' от немагических источников':' от немагических атак';
-  if(/silver/.test(note))suffix+=' (кроме посеребрённого оружия)';
-  if(/adamantine/.test(note))suffix+=' (кроме адамантинового оружия)';
-  if(/dim light/.test(note))suffix+=' только в тусклом свете или темноте';
-  changes[field]=[current,current.replace(/(?:^|; )silver; /,'; ')+suffix];
- }
  let speed=m.speed,vision=m.senses;
  for(const [k,label] of Object.entries(modes)){
   const v=x.speed?.[k];if(v==null)continue;
@@ -177,4 +165,4 @@ function facts(m,x,original){
  if(Object.keys(changes).length)result.changes=changes;
  if(Object.keys(result).length)return {key:B.factKey(m),...result};
 }
-module.exports={sources,facts,match,number,stats,modes,senses,defenses,norm,english};
+module.exports={sources,facts,match,defenseMatch,number,stats,modes,senses,defenses,norm,english};

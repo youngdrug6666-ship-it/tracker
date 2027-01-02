@@ -7,7 +7,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/^\uFEFF/,'');
 const json=f=>JSON.parse(read(f));
 const B=require('../bestiary'),F=require('../foundry-data');
 
-async function load({ignoreFacts=false}={}){
+async function load({ignoreFacts=false,ignoreHP=ignoreFacts}={}){
  const manifest=json('foundry-data.json'),counts=json('foundry-resources.json');
  const bytes=gunzipSync(Buffer.from(manifest.files.map(read).join(''),'base64'));
  if(createHash('sha256').update(bytes).digest('hex')!==manifest.sha256)throw Error('Foundry payload does not match manifest');
@@ -44,7 +44,10 @@ async function load({ignoreFacts=false}={}){
   return {name:name.trim(),ac:Number(ac),hpFormula:hpFormula.trim(),cr:Number(cr),initBonus:Number(initBonus),folder};
  });
  const catalogue=B.reconcileCatalogue(rows,map);
- return {raw,map,rows,catalogue,primary:ctx.primaryMonstersMap,exported:ctx.exportMonstersMap,custom:ctx.customMonstersEntries,parseSlots:ctx.parseSpellSlots};
+ const forSupplements={map:B.supplementBases(map),catalogue,parseSlots:ctx.parseSpellSlots};
+ const stock=new Map(map),library=catalogue.slice();
+ if(!ignoreHP)require('../bestiary-hp').apply(stock,library,json('bestiary-hp.json'));
+ return {raw,map:stock,rows,catalogue:library,forSupplements,primary:ctx.primaryMonstersMap,exported:ctx.exportMonstersMap,custom:ctx.customMonstersEntries,parseSlots:ctx.parseSpellSlots};
 }
 module.exports={load,root,read,json};
 if(require.main===module){
@@ -53,7 +56,7 @@ if(require.main===module){
  load({ignoreFacts:true}).then(({map,exported})=>{
   const manifest={};
   for(const m of map.values()){
-   const metadata=h.facts(m,source.get(m),exported.get(m.name.toLowerCase()));
+   const metadata=h.facts(m,source.get(m),exported.get(m.name.toLowerCase()),source);
    if(metadata)manifest[m.uuid.split('.').pop()]=metadata;
   }
   fs.writeFileSync(path.join(root,'bestiary-facts.json'),JSON.stringify(manifest,null,0)+'\n');
