@@ -10,3 +10,15 @@ body{background:linear-gradient(#090c1540,#090c1566),url('fon.jpg') center/cover
 .health-badge.critical{color:#ffd0da;background:#781b35;border-color:#ed7393}.order-health.critical{color:#ff8aa7}.art-frame.critical .card-shade{background:radial-gradient(ellipse at bottom,#b411485e,transparent 75%)}
 
 .health-badge.injured{color:#ffc798;background:#603521;border-color:#c78048}.order-health.injured{color:#ffba81}
+
+/* Keep the next turn visible even when the queue wraps from last to first. */
+.order-caption.upcoming{font-size:clamp(14px,1vw,22px);font-weight:600;color:#e3c9ff;overflow-wrap:anywhere;line-height:1.28;margin:10px 0 14px}
+.order-item.up-next{border-color:#9c85b5;border-inline-start:4px solid #c9a3ea}
+.order-item.up-next .order-number{color:#eadffc}
+.order-conditions,.order-health{font-size:clamp(12px,.85vw,18px)}
+.public-badges{max-height:24dvh;overflow:auto;scrollbar-width:thin}
+.state-badge,.fan-name{overflow-wrap:anywhere}
+.card-heading{max-height:52%;overflow:auto;scrollbar-width:thin}
+@media(min-width:1050px){.health-badge,.ally-metric,.state-badge{font-size:clamp(15px,1.15vw,24px)}}
+@media(max-width:850px){.display-layout{overflow-x:clip}.carousel-controls{max-width:100%;gap:6px;flex-wrap:wrap}#position{min-width:50px}.display-header{gap:8px;flex-wrap:wrap}.header-tools{flex-wrap:wrap}}
+@media(max-width:600px){.header-tools{justify-content:space-between;width:100%}.display-title{display:none}.order-panel{max-height:50dvh}.carousel-controls button{padding:8px 10px}.order-caption.upcoming{margin:5px 0 8px}.card-heading{max-height:54%}}

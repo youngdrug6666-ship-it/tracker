@@ -17,13 +17,24 @@
     const mod = score => Math.floor((score-10)/2);
     const signed = n => (n >= 0 ? '+' : '') + n;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    function passivePerception(hero) {
+    function passiveScore(hero,key) {
         const override=hero.heroControls?.passivePerceptionOverride;
-        if(Number.isInteger(override)&&override>=0&&override<=99)return override;
-        const skill=hero.heroData?.skills?.perception || {};
+        if(key==='perception'&&Number.isInteger(override)&&override>=0&&override<=99)return override;
+        const skill=hero.heroData?.skills?.[key] || {}; const stat=hero.stats?.[skill.baseStat||skills[key][1]];
         const rank=skill.isProf===2?2:skill.isProf?1:0;
-        return 10 + (hero.stats?.wis?.mod ?? mod(num(hero.stats?.wis?.score,10)))
-            + rank*num(hero.proficiency ?? hero.heroControls?.proficiency,2) + num(skill.bonus) + (root.FeatRules?.total(hero,'passive')||0);
+        return 10 + (stat?.mod ?? mod(num(stat?.score,10)))
+            + rank*num(hero.proficiency ?? hero.heroControls?.proficiency,2) + num(skill.bonus) + num(skill._passiveExtra)
+            + (key==='perception'?root.FeatRules?.total(hero,'passive')||0:0);
+    }
+    function passivePerception(hero){return passiveScore(hero,'perception');}
+    function shieldBonus(hero){return num(hero.heroControls?.shieldBonus,2);}
+    function setArmorClass(hero,value){
+        const h=hero.heroControls;
+        if(!h||!Number.isFinite(value)||hero.activeSpellEffects?.some(e=>e.kind==='mageArmor'))return;
+        h.acFormula=null;
+        const haste=root.SpellEffects?.hasteBonus?.(hero)||0;
+        h.baseAc=value-itemTotal(hero,'bonus')-(h.shield?shieldBonus(hero):0)-haste-(root.FeatRules?.total(hero,'ac')||0);
+        recalculate(hero);
     }
     function sheetText(value) {
         if (!value || typeof value !== 'object') return '';
@@ -33,10 +44,15 @@
     }
     function sensesAndDefenses(hero) {
         const race=String(hero.race||hero.heroData?.info?.race?.value||'').toLocaleLowerCase('ru');
-        const prose=sheetText(hero.heroData?.text||{}).replace(/\s+/g,' ');
+        const text=hero.heroData?.text||{};
+        const prose=[text.traits,text.features,text.race,text.abilities].map(field=>{
+            const content=field?.value??field;
+            return typeof content==='string'?content:sheetText(content);
+        }).join(' ').replace(/\s+/g,' ');
         const sight=prose.match(/т[её]мное зрение.{0,100}?(\d+)\s*(?:фт|фут|feet|ft)/i);
         const racialSight=/(?:^|\W)(?:эльф|полуэльф|тифлинг|аасимар|гном|дварф|дворф|орк|полуорк)(?:\W|$)/i.test(race);
-        const darkvision=sight?'Тёмное зрение '+sight[1]+' фт':/т[её]мное зрение/i.test(prose)||racialSight?'Тёмное зрение':null;
+        const distance=num(hero.heroData?.vitality?.darkvision);
+        const darkvision=distance>0?'Тёмное зрение '+distance+' фт':sight?'Тёмное зрение '+sight[1]+' фт':/т[её]мное зрение/i.test(prose)||racialSight?'Тёмное зрение':null;
         const damage=[];
         for(const [pattern,label] of [[/сопротивлени[ея].{0,35}урону\s+холодом/i,'холод'],[/сопротивлени[ея].{0,35}урону\s+огн[её]м/i,'огонь'],[/сопротивлени[ея].{0,35}урону\s+ядом/i,'яд'],[/сопротивлени[ея].{0,35}урону\s+некротическ/i,'некротический'],[/сопротивлени[ея].{0,35}урону\s+лучист/i,'лучистый']])if(pattern.test(prose))damage.push(label);
         if(!damage.length){if(/(?:^|\W)тифлинг(?:\W|$)/i.test(race))damage.push('огонь');else if(/(?:^|\W)(?:дварф|дворф)(?:\W|$)/i.test(race))damage.push('яд');else if(/(?:^|\W)аасимар(?:\W|$)/i.test(race))damage.push('некротический','лучистый');}
@@ -59,7 +75,7 @@
                 hero.stats = structuredClone(resolved.stats);
                 for(const key of Object.keys(abilities))hero.stats[key].mod=mod(num(hero.stats[key].score,10));
                 hero.heroData = resolved;
-                hero.ac = num(resolved.vitality.ac,10) + (resolved.vitality.shield?.value ? 2 : 0);
+                hero.ac = num(resolved.vitality.ac,10) + (resolved.vitality.shield?.value ? num(resolved.vitality.shield.mod,2) : 0);
                 if(raw.vitality?.['hp-max']!=null){const maximum=num(resolved.vitality['hp-max'],hero.maxHp);if(maximum>0)hero.maxHp=maximum;}
                 hero.speed = num(resolved.vitality.speed,30);
                 hero.initBonus = resolved._trackerInitiative;
@@ -102,8 +118,8 @@
             const swapped = dc === expectedAttack && attack === 8+expectedAttack;
             if (swapped) [dc,attack] = [attack,dc];
             hero.heroControls = {
-                acFormula:d._trackerAcFormula, acExtra:num(d._trackerAcExtra), baseAc:num(hero.ac,10) - (d.vitality?.shield?.value === true ? 2 : 0),
-                shield:d.vitality?.shield?.value === true, items:[], proficiency:prof, saveBonus:0,
+                acFormula:d._trackerAcFormula, acExtra:num(d._trackerAcExtra), baseAc:num(hero.ac,10) - (d.vitality?.shield?.value === true ? num(d.vitality.shield.mod,2) : 0),
+                shield:d.vitality?.shield?.value === true, shieldBonus:num(d.vitality?.shield?.mod,2), items:[], proficiency:prof, saveBonus:0,
                 spellAbility, spellDcExtra:dc-8-expectedAttack, spellAttackExtra:attack-expectedAttack,
                 initiativeExtra:num(hero.initBonus)-hero.stats.dex.mod, swappedSpellFields:swapped,
                 weapons:(d.weaponsList || []).filter(w=>w.name?.value).map(w=>{
@@ -112,12 +128,12 @@
                     const trained = w.isProf === true || w.isProf === 1;
                     return {name:w.name.value, ability, proficient:trained,
                         attackExtra:num(w.mod,originalMod+(trained?prof:0))-originalMod-(trained?prof:0),
-                        damage:String(w.dmg?.value || ''), originalMod};
+                        damage:String(w.dmg?.value || ''), damageBonus:num(w._damageBonus), originalMod};
                 })
             };
             hero.spellSlots ||= {};
             for (const [prefix,source] of [['',d.spells],['pact-',d.spellsPact]]) {
-                for (const [key,v] of Object.entries(source || {})) if (/^slots-\d+$/.test(key)) {
+                for (const [key,v] of Object.entries(source || {})) if (/^slots-[1-9]$/.test(key)) {
                     const level=key.slice(6), max=Math.max(0,num(v));
                     if (max && !hero.spellSlots[prefix+level]) hero.spellSlots[prefix+level]={max,used:Math.min(max,Math.max(0,num(v.filled)))};
                 }
@@ -142,7 +158,11 @@
         return hero;
     }
     function itemTotal(hero,field){return (hero.heroControls?.items||[]).reduce((sum,item)=>sum+(item.enabled?num(item[field]):0),0);}
-    function saveValue(hero,key){const d=hero.heroData.saves[key];return hero.stats[key].mod+((d.isProf||root.FeatRules?.saveProficient(hero,key))?hero.proficiency:0)+num(hero.heroControls.saveBonus)+num(d.bonus)+itemTotal(hero,'saveBonus')+(root.FeatRules?.total(hero,'saveBonus')||0);}
+    function saveTraining(hero,key){
+        const saved=hero.heroData.saves[key].isProf;
+        return saved===2?2:saved||root.FeatRules?.saveProficient(hero,key)?1:0;
+    }
+    function saveValue(hero,key){const d=hero.heroData.saves[key];return hero.stats[key].mod+saveTraining(hero,key)*hero.proficiency+num(hero.heroControls.saveBonus)+num(d.bonus)+itemTotal(hero,'saveBonus')+(root.FeatRules?.total(hero,'saveBonus')||0);}
     function breakdown(hero,kind,key){
         const h=hero.heroControls,rows=[];
         const itemField={ac:'bonus',save:'saveBonus',spellAttack:'spellAttackBonus',spellDC:'spellDcBonus'}[kind];
@@ -150,10 +170,12 @@
         if(kind==='ac'){
             const armored=(hero.activeSpellEffects||[]).find(e=>e.kind==='mageArmor');
             rows.push(armored?'Доспехи мага: 13 + ЛОВ '+signed(hero.stats.dex.mod)+' = '+(13+hero.stats.dex.mod):'База КД (LSS / редактор): '+h.baseAc);
-            if(h.shield)rows.push('Щит: +2');total=hero.ac;
+            if(h.shield)rows.push('Щит: '+signed(shieldBonus(hero)));
+            if(root.SpellEffects?.hasteBonus?.(hero))rows.push('Ускорение: +2');
+            total=hero.ac;
         }else if(kind==='save'){
             rows.push('Спасбросок '+abilities[key]+': характеристика '+signed(hero.stats[key].mod));
-            if(hero.heroData.saves[key].isProf||root.FeatRules?.saveProficient(hero,key))rows.push('Владение: '+signed(hero.proficiency));
+            if(saveTraining(hero,key))rows.push('Владение: '+signed(saveTraining(hero,key)*hero.proficiency));
             if(num(hero.heroData.saves[key].bonus))rows.push('Поправка LSS: '+signed(num(hero.heroData.saves[key].bonus)));
             if(num(h.saveBonus))rows.push('Доп. ко всем спасам: '+signed(num(h.saveBonus)));
             total=saveValue(hero,key);
@@ -176,9 +198,10 @@
         if (!h) return;
         for (const key of Object.keys(abilities)) hero.stats[key].mod=mod(num(hero.stats[key].score,10));
         hero.proficiency=h.proficiency;
+        root.LssEngine?.refresh?.(hero);
         hero.initBonus=hero.stats.dex.mod+h.initiativeExtra;
-        if(h.acFormula && root.LssEngine){try{h.baseAc=root.LssEngine.expression(h.acFormula,root.LssEngine.variables({...hero.heroData,stats:hero.stats,proficiency:h.proficiency}))+h.acExtra;}catch(e){}}
-        hero.ac=(root.SpellEffects?root.SpellEffects.armorBase(hero,h.baseAc):h.baseAc)+(h.shield?2:0)+itemTotal(hero,'bonus');
+        if(h.acFormula && root.LssEngine && !hero.heroData._trackerBase){try{h.baseAc=root.LssEngine.expression(h.acFormula,root.LssEngine.variables({...hero.heroData,stats:hero.stats,proficiency:h.proficiency}))+h.acExtra;}catch(e){}}
+        hero.ac=(root.SpellEffects?root.SpellEffects.armorBase(hero,h.baseAc):h.baseAc)+(h.shield?shieldBonus(hero):0)+itemTotal(hero,'bonus');
         const attack=h.proficiency+hero.stats[h.spellAbility].mod;
         hero.spellAttack=attack+h.spellAttackExtra+itemTotal(hero,'spellAttackBonus'); hero.spellSaveDC=8+attack+h.spellDcExtra+itemTotal(hero,'spellDcBonus');
     }
@@ -186,9 +209,15 @@
         return w.attackExtra+(w.ability?hero.stats[w.ability].mod:0)+(w.proficient?hero.proficiency:0);
     }
     function weaponDamage(hero,w) {
-        if (!w.ability) return w.damage;
-        const current=hero.stats[w.ability].mod;
-        return w.damage.replace(/([+−-])\s*(\d+)/,(_,sign,n)=>signed((sign==='+'?Number(n):-Number(n))-w.originalMod+current));
+        let damage=w.damage;
+        if(/\[(?:str|dex|con|int|wis|cha|prof|lvl)\]/i.test(damage)){
+            const vars=root.LssEngine?.variables({...hero.heroData,stats:hero.stats,proficiency:hero.proficiency})||{};
+            damage=damage.replace(/\[([a-z]+)\]/ig,(value,key)=>vars[key.toUpperCase()]??value).replace(/\+\s*-/g,'−');
+        }else if(w.ability){
+            const current=hero.stats[w.ability].mod;
+            damage=damage.replace(/([+−-])\s*(\d+)(?![\dкd])/i,(_,sign,n)=>signed((sign==='+'?Number(n):-Number(n))-w.originalMod+current));
+        }
+        return damage+(num(w.damageBonus)?' '+signed(w.damageBonus):'');
     }
     function statInputs(hero) {
         return `<div class="hero-stats">${Object.entries(abilities).map(([key,label])=>`<label>${label}<input class="hero-score" data-key="${key}" type="number" min="1" max="30" value="${hero.stats[key].score}" aria-label="${label}"><b>${signed(hero.stats[key].mod)}</b></label>`).join('')}</div>`;
@@ -201,20 +230,20 @@
             return `<div class="hero-skill-row"><span>${esc(v.label||skills[key]?.[0]||key)}</span><select class="hero-skill-prof" data-key="${esc(key)}" aria-label="Владение ${esc(v.label||key)}">${['—','Влад.','Комп.'].map((label,i)=>`<option value="${i}" ${rank===i?'selected':''}>${label}</option>`).join('')}</select><b>${signed(hero.stats[ability].mod+rank*hero.proficiency+num(v.bonus))}</b></div>`;
         }).join('')}</section>`).join('');
         const weapons=h.weapons.map((w,i)=>`<div class="hero-weapon"><b>${esc(w.name)}</b> ${signed(weaponAttack(hero,w))} · ${esc(weaponDamage(hero,w))}<div><select class="hero-weapon-ability" data-index="${i}" aria-label="Характеристика оружия"><option value="">Ручной бонус</option>${Object.entries(abilities).map(([key,label])=>`<option value="${key}" ${w.ability===key?'selected':''}>${label}</option>`).join('')}</select><label><input class="hero-weapon-prof" data-index="${i}" type="checkbox" ${w.proficient?'checked':''}> Владение</label><label>Доп. атака <input class="hero-weapon-extra" data-index="${i}" type="number" value="${w.attackExtra}"></label></div></div>`).join('');
-        return `<div class="hero-quick"><button class="hero-inspiration ${hero.inspiration?'equipped':''}" aria-pressed="${!!hero.inspiration}">✦ Вдохновение ${hero.inspiration?'выдано':'нет'}</button><button class="hero-shield ${h.shield?'equipped':''}" aria-pressed="${h.shield}">🛡 Щит ${h.shield?'в руках':'убран'} (+2)</button><label>Скорость <input class="hero-speed" type="number" min="0" value="${num(hero.speed,30)}"> фт</label></div>
+        return `<div class="hero-quick"><button class="hero-inspiration ${hero.inspiration?'equipped':''}" aria-pressed="${!!hero.inspiration}">✦ Вдохновение ${hero.inspiration?'выдано':'нет'}</button><button class="hero-shield ${h.shield?'equipped':''}" aria-pressed="${h.shield}">🛡 Щит ${h.shield?'в руках':'убран'} (${signed(shieldBonus(hero))})</button><label>Скорость <input class="hero-speed" type="number" min="0" value="${num(hero.speed,30)}"> фт</label></div>
         <details class="hero-sheet" ${hero.heroPanelOpen?'open':''}><summary>Навыки, спасброски и снаряжение</summary>
         <div class="hero-options"><label>Бонус владения <input class="hero-proficiency" type="number" min="0" max="12" value="${hero.proficiency}"></label><label>Доп. ко всем спасброскам <input class="hero-save-bonus" type="number" value="${num(h.saveBonus)}"></label><label>КД без щита и предметов <input class="hero-base-ac" type="number" value="${h.baseAc}"></label></div>
         <div class="hero-saves"><table><caption>Спасброски</caption><tbody>${saves}</tbody></table></div><h4 class="hero-skills-title">Все навыки</h4><div class="hero-skills-grid">${skillRows}</div>
-        <details><summary>Владения</summary>${richText(d.text?.prof ?? d.prof)||''}${(d._trackerProficiencies||[]).map(p=>`<p>${esc({'prof.weapon-other':'Прочее оружие','prof.weapon-simple':'Простое оружие','prof.weapon-martial':'Воинское оружие','prof.armor-light':'Лёгкие доспехи','prof.armor-medium':'Средние доспехи','prof.armor-heavy':'Тяжёлые доспехи','prof.armor-shield':'Щиты'}[p.target]||p.target)}</p>`).join('')||(!d.text?.prof&&!d.prof?'Не заполнены':'')}</details>
+        <details><summary>Владения</summary>${richText(d.text?.prof ?? d.prof)||''}${(d._trackerProficiencies||[]).map(p=>`<p>${esc({'prof.weapon-other':'Прочее оружие','prof.weapon-simple':'Простое оружие','prof.weapon-martial':'Воинское оружие','prof.armor-light':'Лёгкие доспехи','prof.armor-medium':'Средние доспехи','prof.armor-heavy':'Тяжёлые доспехи','prof.armor-label':'Щиты','prof.armor-shield':'Щиты'}[p.target]||p.target)}</p>`).join('')||(!d.text?.prof&&!d.prof?'Не заполнены':'')}</details>
         <details><summary>Оружие</summary>${weapons||'Нет оружия в листе'}</details>
         <details><summary>Заклинания: настройки</summary><label>Характеристика <select class="hero-spell-ability">${Object.entries(abilities).map(([key,label])=>`<option value="${key}" ${key===h.spellAbility?'selected':''}>${label}</option>`).join('')}</select></label><label>Доп. Сл <input class="hero-spell-dc-extra" type="number" value="${h.spellDcExtra}"></label><label>Доп. атака <input class="hero-spell-attack-extra" type="number" value="${h.spellAttackExtra}"></label>${h.swappedSpellFields?'<p>В исходном LSS Сл и атака были переставлены: применены значения по характеристике и владению.</p>':''}</details>
-        <details><summary>Предметы: КД, спасброски и заклинания</summary>${h.items.map((item,i)=>`<div class="hero-item"><input class="hero-item-enabled" data-index="${i}" type="checkbox" ${item.enabled?'checked':''} aria-label="Использовать предмет"><input class="hero-item-name" data-index="${i}" value="${esc(item.name)}" aria-label="Название предмета"><label>КД<input class="hero-item-bonus" data-index="${i}" type="number" value="${num(item.bonus)}" aria-label="КД"></label><label>Все спасы<input class="hero-item-save-bonus" data-index="${i}" type="number" value="${num(item.saveBonus)}" aria-label="Все спасы"></label><label>Атака закл.<input class="hero-item-spell-attack" data-index="${i}" type="number" value="${num(item.spellAttackBonus)}" aria-label="Атака закл."></label><label>СЛ закл.<input class="hero-item-spell-dc" data-index="${i}" type="number" value="${num(item.spellDcBonus)}" aria-label="СЛ закл."></label><button class="hero-item-remove" data-index="${i}" aria-label="Удалить предмет">×</button></div>`).join('')}<button class="hero-item-add">+ Предмет</button> <button class="hero-item-cloak">+ Плащ защиты</button><p>Учитывайте предмет здесь один раз: если бонус уже включён в базовое значение LSS, уберите его из базы.</p></details></details>`;
+        <details><summary>Предметы: КД, спасброски и заклинания</summary>${h.items.map((item,i)=>`<div class="hero-item"><input class="hero-item-enabled" data-index="${i}" type="checkbox" ${item.enabled?'checked':''} aria-label="Использовать предмет"><input class="hero-item-name" data-index="${i}" value="${esc(item.name)}" aria-label="Название предмета"><label>КД<input class="hero-item-bonus" data-index="${i}" type="number" value="${num(item.bonus)}" aria-label="КД"></label><label>Все спасы<input class="hero-item-save-bonus" data-index="${i}" type="number" value="${num(item.saveBonus)}" aria-label="Все спасы"></label><label>Атака закл.<input class="hero-item-spell-attack" data-index="${i}" type="number" value="${num(item.spellAttackBonus)}" aria-label="Атака закл."></label><label>СЛ закл.<input class="hero-item-spell-dc" data-index="${i}" type="number" value="${num(item.spellDcBonus)}" aria-label="СЛ закл."></label><button class="hero-item-remove" data-index="${i}" aria-label="Удалить предмет">×</button></div>`).join('')}<button class="hero-item-add">+ Предмет</button> <button class="hero-item-cloak">+ Плащ защиты</button><p>Повторный плащ защиты добавляется выключенным. Если бонус предмета уже включён в лист LSS, не добавляйте его дважды.</p></details></details>`;
     }
     function quick(hero) {
         const t=sensesAndDefenses(hero),h=hero.heroControls;
         const vision=h.visionOverride??(t.darkvision||'');
         const defense=h.defenseOverride??[t.resistances.join(', '),t.poisonImmunity?'Иммунитет к урону ядом':''].filter(Boolean).join('; ');
-        return `<div class="hero-quick hero-quick-compact"><button class="hero-inspiration ${hero.inspiration?'equipped':''}" aria-pressed="${!!hero.inspiration}" title="Выдать или потратить вдохновение">✦ Вдох.</button><button class="hero-shield ${h.shield?'equipped':''}" aria-pressed="${h.shield}" title="Взять или убрать щит">🛡 Щит</button><button class="hero-vision ${vision?'equipped':''}" title="${esc(vision||'Нет тёмного зрения')} · нажмите для изменения">☾ Темн.зр.</button><button class="hero-defense ${defense?'equipped':''}" data-tooltip="${esc(defense||'Сопротивления не указаны')} · нажмите для изменения" title="${esc(defense||'Сопротивления не указаны')}">🛡 Сопр.</button></div>`;
+        return `<div class="hero-quick hero-quick-compact"><button class="hero-inspiration ${hero.inspiration?'equipped':''}" aria-pressed="${!!hero.inspiration}" title="Выдать или потратить вдохновение">✦ Вдох.</button><button class="hero-shield ${h.shield?'equipped':''}" aria-pressed="${h.shield}" title="Взять или убрать щит (${signed(shieldBonus(hero))})">🛡 Щит</button><button class="hero-vision ${vision?'equipped':''}" title="${esc(vision||'Нет тёмного зрения')} · нажмите для изменения">☾ Темн.зр.</button><button class="hero-defense ${defense?'equipped':''}" data-tooltip="${esc(defense||'Сопротивления не указаны')} · нажмите для изменения" title="${esc(defense||'Сопротивления не указаны')}">🛡 Сопр.</button></div>`;
     }
     function summaryStats(hero) {
         return `<div class="hero-stat-summary">${Object.entries(abilities).map(([key,label])=>`<div data-tooltip="${esc(hero.isMonster?'Характеристика '+label:breakdown(hero,'save',key))}"><span>${label}</span><b>${hero.stats[key].score} (${signed(hero.stats[key].mod)})</b></div>`).join('')}</div>`;
@@ -222,13 +251,28 @@
     function slots(hero) {
         return `<section class="hero-modal-section"><h3>Ячейки заклинаний</h3><div class="hero-modal-slots">${Object.entries(hero.spellSlots || {}).map(([key,slot])=>`<div class="hero-modal-slot"><span>${key.startsWith('pact-')?'Договор '+key.slice(5):key+' уровень'}</span><b>${slot.max-(slot.used||0)} / ${slot.max}</b><button class="hero-detail-use-slot" data-level="${esc(key)}" title="Потратить ячейку">−</button><button class="hero-detail-restore-slot" data-level="${esc(key)}" title="Восстановить ячейку">+</button><label>Всего <input class="hero-detail-slot-max" data-level="${esc(key)}" type="number" min="0" value="${slot.max}"></label></div>`).join('') || '<p>Нет ячеек в листе</p>'}</div></section>`;
     }
+    function importSummary(hero,richText){
+        const d=hero.heroData;
+        const sources=(d._trackerSources||[]).map(esc);
+        const attuned=(Array.isArray(d.attunementsList)?d.attunementsList:[]).filter(x=>x.checked&&x.value).map(x=>esc(x.value));
+        const classes=Object.entries(d.vitality?.['hp-dice-multi']||{}).filter(([,n])=>num(n?.max)>0).map(([die,n])=>esc(die)+' × '+num(n.max));
+        const features=richText(d.text?.traits);
+        const notes=[
+            classes.length?'Кости хитов · '+classes.join(', '):'',
+            attuned.length?'Настройка · '+attuned.join(', '):'',
+            sources.length?'Источники бонусов LSS · '+sources.join(', '):''
+        ].filter(Boolean);
+        if(!notes.length&&!features)return '';
+        return '<details class="hero-lss-notes"><summary>Особенности и бонусы листа</summary>'+notes.map(n=>'<p>'+n+'</p>').join('')+features+'</details>';
+    }
     function details(hero,richText) {
         let content=panel(hero,richText);
         content=content.slice(content.indexOf('<details class="hero-sheet"'));
         content=content.replace(/<details class="hero-sheet"[^>]*><summary>[^<]*<\/summary>/, '<section class="hero-sheet hero-modal-section"><h3>Навыки и снаряжение</h3>');
         content=content.slice(0,-10)+'</section>';
-        return `${hero.heroData._trackerWarnings?.length ? `<div class="hero-import-note">${hero.heroData._trackerWarnings.map(esc).join('<br>')}</div>` : ''}<section class="hero-modal-section"><h3>Характеристики</h3>${statInputs(hero)}<div class="hero-options"><label>Скорость <input class="hero-speed" type="number" min="0" value="${num(hero.speed,30)}"> фт</label><span>КД <b>${hero.ac}</b></span><span>Инициатива <b>${signed(hero.initBonus)}</b></span><span>Сл <b>${hero.spellSaveDC}</b> · Атака <b>${signed(hero.spellAttack)}</b></span></div></section>${slots(hero)}${content}`;
+        return `${hero.heroData._trackerWarnings?.length ? `<div class="hero-import-note">${hero.heroData._trackerWarnings.map(esc).join('<br>')}</div>` : ''}<section class="hero-modal-section"><h3>Характеристики</h3>${statInputs(hero)}<div class="hero-options"><label>Скорость <input class="hero-speed" type="number" min="0" value="${num(hero.speed,30)}"> фт</label><span>КД <b>${hero.ac}</b></span><span>Инициатива <b>${signed(hero.initBonus)}</b></span><span>Сл <b>${hero.spellSaveDC}</b> · Атака <b>${signed(hero.spellAttack)}</b></span></div><div class="hero-passives">Пассивные значения · Восприятие <b>${passivePerception(hero)}</b> · Анализ <b>${passiveScore(hero,'investigation')}</b> · Проницательность <b>${passiveScore(hero,'insight')}</b></div></section>${importSummary(hero,richText)}${slots(hero)}${content}`;
     }
+    const boundDrag=new WeakSet();
     function bind(card,hero,changed) {
         const h=hero.heroControls;
         const on=(selector,apply,event='change')=>card.querySelectorAll(selector).forEach(el=>el.addEventListener(event,e=>{
@@ -260,7 +304,7 @@
         on('.hero-spell-ability',el=>h.spellAbility=el.value);
         on('.hero-spell-dc-extra',el=>h.spellDcExtra=num(el.value));
         on('.hero-spell-attack-extra',el=>h.spellAttackExtra=num(el.value));
-        on('.hero-weapon-ability',el=>{const w=h.weapons[el.dataset.index];const old=weaponAttack(hero,w);w.damage=weaponDamage(hero,w);w.ability=el.value;w.originalMod=el.value?hero.stats[el.value].mod:0;w.attackExtra=old-w.originalMod-(w.proficient?hero.proficiency:0);});
+        on('.hero-weapon-ability',el=>{const w=h.weapons[el.dataset.index];const old=weaponAttack(hero,w);w.damage=weaponDamage(hero,w);w.damageBonus=0;w.ability=el.value;w.originalMod=el.value?hero.stats[el.value].mod:0;w.attackExtra=old-w.originalMod-(w.proficient?hero.proficiency:0);});
         on('.hero-weapon-prof',el=>h.weapons[el.dataset.index].proficient=el.checked);
         on('.hero-weapon-extra',el=>h.weapons[el.dataset.index].attackExtra=num(el.value));
         on('.hero-item-add',()=>h.items.push({name:'Магический предмет',bonus:0,saveBonus:0,spellAttackBonus:0,spellDcBonus:0,enabled:true}),'click');
@@ -273,10 +317,9 @@
         on('.hero-item-enabled',el=>h.items[el.dataset.index].enabled=el.checked);
         on('.hero-item-remove',el=>h.items.splice(Number(el.dataset.index),1),'click');
         card.querySelector('.hero-sheet')?.addEventListener('toggle',e=>{hero.heroPanelOpen=e.target.open;});
-        card.addEventListener('dragstart',e=>{if(e.target.closest('input,button,select,summary,table'))e.preventDefault();});
+        if(!boundDrag.has(card)){boundDrag.add(card);card.addEventListener('dragstart',e=>{if(e.target.closest('input,button,select,summary,table'))e.preventDefault();});}
     }
-    const api={ensure,recalculate,statInputs,panel,quick,summaryStats,slots,details,bind,weaponAttack,weaponDamage,itemTotal,saveValue,breakdown,passivePerception,sensesAndDefenses};
+    const api={ensure,setArmorClass,shieldBonus,passiveScore,recalculate,statInputs,panel,quick,summaryStats,slots,details,bind,weaponAttack,weaponDamage,itemTotal,saveValue,breakdown,passivePerception,sensesAndDefenses};
     root.HeroCard=api;
     if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
-

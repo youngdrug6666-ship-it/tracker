@@ -939,7 +939,7 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 #combatantsGrid .card-senses span,#combatantsGrid .card-senses button{min-height:22px;padding:2px 6px;font-size:10px}
 #combatantsGrid .spell-slots{gap:4px 7px;padding:3px 6px;margin-top:2px}
 </style>
-<link rel="stylesheet" href="hero-card.css?v=4">
+<link rel="stylesheet" href="hero-card.css?v=audit-2014.1">
 <style>
 #combatantsGrid{gap:13px!important}
 @container(min-width:1301px){
@@ -1108,7 +1108,7 @@ html{scrollbar-gutter:stable}
 <link rel="stylesheet" href="bestiary.css?v=5">
 <script src="bestiary.js?v=6"></script>
 <script src="foundry-data.js?v=4"></script>
-<script src="lss-engine.js?v=2"></script>
+<script src="lss-engine.js?v=audit-2014.1"></script>
 <script src="combat-labels.js?v=rename-3"></script>
 <script src="hag-coven.js?v=rename-1"></script>
 <script src="spell-effects.js?v=coven-5"></script>
@@ -1123,11 +1123,11 @@ html{scrollbar-gutter:stable}
 <script src="strahd-campaign.js?v=5"></script>
 <script src="tracker-backup.js?v=1"></script>
 <script src="full-backup.js?v=1"></script>
-<script src="player-display.js?v=states-9"></script>
+<script src="player-display.js?v=audit-2014.1"></script>
 <script src="app-tooltips.js?v=2"></script>
 <link rel="stylesheet" href="monster-builder.css?v=4">
-<script src="feat-rules.js?v=1"></script>
-<script src="hero-card.js?v=feats-13"></script>
+<script src="feat-rules.js?v=audit-2014.1"></script>
+<script src="hero-card.js?v=audit-2014.1"></script>
 <script src="audio-mixer.js?v=6"></script>
 <script defer src="audio-defaults.js?v=2"></script>
 <script defer src="audio-player.js?v=track-sort-14"></script>
@@ -2957,106 +2957,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         return tag ? `<${tag}>${text}</${tag}>` : text;
     }
     function importFromJSON(jsonData) {
-    try {
-        let data = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
-        const source = data;
-        if (data.data) data = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
-        if (!data?.stats || !data?.vitality || !data?.name) throw new Error('Ожидается JSON персонажа Long Story Short');
-        data = LssEngine.resolve(data);
-        
-        const name = data.name?.value || "Импортный герой";
-        let ac = lssNumber(data.vitality?.ac, 14);
-        if (data.vitality?.shield?.value === true) ac += 2;
-        const maxHp = lssNumber(data.vitality?.["hp-max"], 30);
-        const currentHp = lssNumber(data.vitality?.["hp-current"], maxHp);
-        const race = data.info?.race?.value || "";
-        const charClass = data.info?.charClass?.value || "";
-        
-        let dexMod = 0;
-        if (data.stats?.dex?.score) dexMod = Math.floor((data.stats.dex.score - 10) / 2);
-        
-        let avatar = null;
-        if (data.avatar && (data.avatar.jpeg || data.avatar.webp)) avatar = data.avatar.jpeg || data.avatar.webp;
-        
-        let level = parseInt(data.info?.level?.value) || 1;
-        const explicitProficiency = Number(data.proficiency?.value ?? data.proficiency);
-        let profBonus = Number.isFinite(explicitProficiency) && explicitProficiency > 0 ? explicitProficiency : 2;
-        if (!(Number.isFinite(explicitProficiency) && explicitProficiency > 0)) {
-            if (level >= 5) profBonus = 3;
-            if (level >= 9) profBonus = 4;
-            if (level >= 13) profBonus = 5;
-            if (level >= 17) profBonus = 6;
+        try {
+            const hero = LssEngine.importHero(jsonData, nextId, translations.conditions);
+            HeroCard.ensure(hero);
+            nextId++;
+            combatants.push(hero);
+            addLog(hero, '📜 Импорт персонажа ' + hero.name);
+        } catch(e) {
+            alert((e instanceof SyntaxError ? "Ошибка разбора JSON: " : "Ошибка импорта героя: ") + e.message);
         }
-        
-        // Определяем базовую характеристику заклинателя
-        let spellAbility = "cha"; // по умолчанию Харизма
-        if (data.spellsInfo && data.spellsInfo.base) {
-            if (data.spellsInfo.base.code) spellAbility = data.spellsInfo.base.code.toLowerCase();
-            else if (data.spellsInfo.base.value) spellAbility = data.spellsInfo.base.value.toLowerCase();
-        }
-        
-        // Получаем модификатор этой характеристики
-        let spellMod = 0;
-        const stats = data.stats || {};
-        if (stats[spellAbility] && stats[spellAbility].score) {
-            spellMod = Math.floor((stats[spellAbility].score - 10) / 2);
-        }
-        
-        const spellSaveDC = data._trackerSpellDc ?? (8 + profBonus + spellMod);
-        const spellAttack = data._trackerSpellAttack ?? (profBonus + spellMod);
-        
-        // Собираем статы для карточки
-        const heroStats = { 
-            str: { score: stats.str?.score || 10, mod: Math.floor((stats.str?.score - 10)/2) || 0 }, 
-            dex: { score: stats.dex?.score || 10, mod: Math.floor((stats.dex?.score - 10)/2) || 0 }, 
-            con: { score: stats.con?.score || 10, mod: Math.floor((stats.con?.score - 10)/2) || 0 }, 
-            int: { score: stats.int?.score || 10, mod: Math.floor((stats.int?.score - 10)/2) || 0 }, 
-            wis: { score: stats.wis?.score || 10, mod: Math.floor((stats.wis?.score - 10)/2) || 0 }, 
-            cha: { score: stats.cha?.score || 10, mod: Math.floor((stats.cha?.score - 10)/2) || 0 } 
-        };
-        
-        const newHero = { 
-            id: nextId++, 
-            name, 
-            race, 
-            class: charClass, 
-            ac, 
-            maxHp, 
-            currentHp, 
-            tempHp: lssNumber(data.vitality?.["hp-temp"], 0),
-            speed: lssNumber(data.vitality?.speed, null),
-            hpFormula: "5d8+10", 
-            initBonus: data._trackerInitiative ?? dexMod, 
-            initiative: 0, 
-            conditions: new Set(data.vitality?.isDying ? ['Бессознательный'] : []),
-            exhaustion: 0, 
-            isMonster: false, 
-            log: [], 
-            avatar, 
-            spellSaveDC, 
-            spellAttack, 
-            proficiency: profBonus,
-            stats: heroStats, 
-            heroData: data,
-            heroSource: source,
-            spellSlots: {} 
-        };
-        
-        combatants.push(newHero);
-        addLog(newHero, `📜 Импорт персонажа ${name}`);
-        renderCombat(); 
-        saveCurrentStateToSession();
-    } catch(e) { 
-        alert((e instanceof SyntaxError?"Ошибка разбора JSON: ":"Ошибка импорта героя: ") + e.message); 
     }
-}
 
     function showHeroDetails(hero) {
         activeHeroDetailsId=hero.id;
         HeroCard.ensure(hero);
         const content = document.getElementById('heroDetailsContent');
         const openSections = Array.from(content.querySelectorAll('details')).map(section => section.open);
-        content.innerHTML = `<header class="hero-modal-header"><div><span class="hero-modal-eyebrow">ЛИСТ МАСТЕРА</span><h2>${lssEscape(hero.name)}</h2><p>${lssEscape(hero.race || '')} · ${lssEscape(hero.class || '')}${hero.heroData.info?.level?.value ? ` · ${lssEscape(hero.heroData.info.level.value)} уровень` : ''}</p></div>${HeroCard.quick(hero)}</header>${HeroCard.details(hero, renderLssText)}`;
+        content.innerHTML = `<header class="hero-modal-header"><div><span class="hero-modal-eyebrow">ЛИСТ МАСТЕРА</span><h2>${lssEscape(hero.name)}</h2><p>${[hero.race,hero.class,hero.subclass,(hero.level||hero.heroData.info?.level?.value) && 'Ур. '+(hero.level||hero.heroData.info?.level?.value)].filter(Boolean).map(lssEscape).join(' · ')}</p></div>${HeroCard.quick(hero)}</header>${HeroCard.details(hero, renderLssText)}`;
         content.insertAdjacentHTML('afterbegin',`<div class="hero-portrait-controls"><label class="btn">📷 Портрет<input type="file" accept="image/*" hidden id="heroPortraitUpload"></label><button class="btn" id="heroPortraitClear" type="button">Убрать портрет</button><span id="heroPortraitStatus" role="status"></span></div>`);
         content.querySelector('#heroPortraitClear').onclick=()=>{hero.avatar=null;renderCombat();saveCurrentStateToSession();showHeroDetails(hero);};
         content.querySelector('#heroPortraitUpload').onchange=async e=>{const file=e.target.files[0];if(!file)return;const status=content.querySelector('#heroPortraitStatus');try{if(!file.type.startsWith('image/')||file.size>10*1024*1024)throw Error('Выберите изображение до 10 МБ');const url=URL.createObjectURL(file);try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Не удалось прочитать изображение'));image.src=url;});const scale=Math.min(1,720/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const previous=hero.avatar;hero.avatar=canvas.toDataURL('image/webp',.82);try{saveCurrentStateToSession();}catch(error){hero.avatar=previous;throw Error('Недостаточно места для портрета');}renderCombat();showHeroDetails(hero);}finally{URL.revokeObjectURL(url);}}catch(error){status.textContent=error.message;}};

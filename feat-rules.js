@@ -121,6 +121,8 @@ function apply(c,recalculate){
  before(c);const applied={fields:{},stats:{}};let conDelta=0,dexDelta=0;
  for(const key of Object.keys(abilities)){const value=abilityBonus(c,key),stat=c.stats?.[key];if(!value||!stat)continue;const old=Math.floor((num(stat.score)-10)/2),delta=Math.max(0,Math.min(20,num(stat.score)+value)-num(stat.score));if(!delta)continue;stat.score=num(stat.score)+delta;stat.mod=Math.floor((stat.score-10)/2);applied.stats[key]=delta;if(key==='con')conDelta=stat.mod-old;if(key==='dex')dexDelta=stat.mod-old;}
  if(recalculate)recalculate(c);
+ // LSS already updated the maximum via an explicit [CON] HP formula.
+ if(!c.isMonster&&c.heroData?._trackerUsesConHp)conDelta=0;
  const changes={initBonus:total(c,'initiative')+(c.isMonster?dexDelta:0),speed:total(c,'speed'),ac:total(c,'ac'),maxHp:total(c,'hp')+(total(c,'hpPerLevel')+conDelta)*level(c),spellAttack:total(c,'spellAttack'),spellSaveDC:total(c,'spellDC')};
  for(const [key,value]of Object.entries(changes)){if(!value)continue;const previous=num(c[key]);c[key]=key==='maxHp'?Math.max(1,previous+value):previous+value;applied.fields[key]=c[key]-previous;}
  c._featApplied=applied;if(Number.isFinite(c.currentHp)&&c.currentHp>c.maxHp)c.currentHp=c.maxHp;
@@ -137,4 +139,3 @@ function bind(container,c,changed){
 }
 const api={catalog,total,abilityBonus,level,before,apply,saveProficient,resistances,has,panel,bind};root.FeatRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
-

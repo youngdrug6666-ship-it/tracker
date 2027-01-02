@@ -74,3 +74,9 @@
 #heroDetailModal .hero-options label{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 #heroDetailModal .hero-saves tr{min-width:0;gap:10px}
 @media(max-width:600px){#heroDetailModal .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#heroDetailModal .hero-passives{color:#d1bfdc;line-height:1.55;margin-top:8px}
+#heroDetailModal .hero-passives b{color:#f3e5ff}
+#heroDetailModal .hero-lss-notes{padding:10px 14px;border:1px solid #6f558066;border-radius:12px;background:#1a1424b8;overflow-wrap:anywhere}
+#heroDetailModal .hero-lss-notes summary{cursor:pointer;color:#dbc1fa;font-weight:600}
+#heroDetailModal .hero-lss-notes p{margin:8px 0}
