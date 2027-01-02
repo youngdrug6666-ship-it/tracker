@@ -27,13 +27,25 @@ function applyMonster(base,raw){
  m._sourceLegendaryCount=raw.legendaryCount;
  return m;
 }
-function parameter(value){return [value?.value,value?.units].filter(v=>v!==undefined&&v!==null&&v!=='').join(' ');}
+function parameter(value){if(value?.units==='inst'||(Number(value?.value)===0&&['touch','self','spec','any'].includes(value?.units)))return value.units;return [value?.value,value?.units].filter(v=>v!==undefined&&v!==null&&v!=='').join(' ');}
 const times={action:'действие',bonus:'бонусное действие',reaction:'реакция',minute:'мин.',hour:'ч.',special:'Особое — см. описание'};
+function spellDescription(text){
+ // A few transfers have a dangling final </div> or a single opening roll bracket.
+ let depth=0;
+ return String(text||'').replace(/(?<!\[)\[\/r\s+/gi,'[[/r ').replace(/<\/?div\b[^>]*>/gi,tag=>{
+  if(!tag.startsWith('</')){depth++;return tag;}
+  if(!depth)return '';
+  depth--;return tag;
+ });
+}
 function applySpell(spell,raw){
  const props=raw.properties||[];const activation=raw.activation||{};
- return {...spell,uuid:raw.uuid,level:raw.level,castingTime:[activation.value,times[activation.type]||activation.type].filter(v=>v!==undefined&&v!==null&&v!=='').join(' '),range:parameter(raw.range),duration:parameter(raw.duration),description:raw.description,
+ return {...spell,uuid:raw.uuid,level:raw.level,castingTime:[activation.value,times[activation.type]||activation.type].filter(v=>v!==undefined&&v!==null&&v!=='').join(' '),range:parameter(raw.range),duration:parameter(raw.duration),description:spellDescription(raw.description),
  components:{verbal:props.includes('vocal'),somatic:props.includes('somatic'),material:props.includes('material'),materialDesc:raw.materials?.value||null},ritual:props.includes('ritual'),concentration:props.includes('concentration'),
- subclasses:[...new Set([...(spell.subclasses||[]),...(raw.grantedSubclasses||[])])],_foundryRaw:true};
+ activationCondition:String(activation.condition||'').replace(/^on hit$/i,'при попадании').replace(/^1 attack$/i,'1 атака').replace(/^when you are forced to make an Intelligence, Wisdom, or Charisma saving throw$/i,'когда вы совершаете спасбросок Интеллекта, Мудрости или Харизмы'),
+ materialCost:raw.materials?.cost||0,materialConsumed:!!raw.materials?.consumed,
+ // Foundry grants include custom classes, optional choices and third-party books.
+ subclasses:spell.subclasses||[],foundryGrants:raw.grantedSubclasses||[],_foundryRaw:true};
 }
 const api={load,applyMonster,applySpell};root.FoundryData=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

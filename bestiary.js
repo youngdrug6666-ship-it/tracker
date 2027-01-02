@@ -12,7 +12,26 @@ const saveNames={str:'Силы',strength:'Силы',dex:'Ловкости',dexte
 const damageNames={necrotic:'некротической энергией',piercing:'колющий',slashing:'рубящий',bludgeoning:'дробящий',cold:'холодом',fire:'огнём',poison:'ядом',acid:'кислотой',lightning:'электричеством',thunder:'звуком',force:'силовым полем',psychic:'психический',radiant:'излучением'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function clean(value,paragraphs=false){
- if(value==null)return '';let s=String(value);
+ if(value==null)return '';
+ if(Array.isArray(value))return value.map(v=>clean(v,paragraphs)).filter(Boolean).join(', ');
+ if(typeof value==='object')return clean(value.text??value.value??value.description??value.content??'',paragraphs);
+ let s=String(value).replace(/\[object Object\]\s*;?\s*|\b(?:undefined|null)\b/gi,'')
+  .replace(/The \{creature\} makes a number of attacks in one action\. These attacks can be of the same type or a mixed variety of its attack actions\./gi,'Существо совершает несколько атак одним действием. Оно может повторять одну атаку или сочетать разные виды атак.')
+  .replace(/\{creature\}/gi,'существо');
+ if(s.includes('[[')||s.includes('@')||s.includes('**')){
+  s=s.replace(/\*\*1d20\s*[+-]\s*\d+\*\*\{([+-]\d+)\}/gi,'$1').replace(/\*\*/g,'')
+   .replace(/@(?:condition|spell)\[([^\]]+)\](?!\{)/gi,'$1')
+   .replace(/\[\[\/(?:heal|damage)\s+[^\]]+\]\]\{([^}]+)\}/gi,'$1')
+   .replace(/\[\[\/heal\s+([^\]]+)\]\]/gi,'$1')
+   .replace(/\[\[lookup\s+@item.level\]\]/gi,'круг заклинания')
+   .replace(/\[\[max\((\d+),\s*@item\.level\s*-\s*(\d+)\)\]\]/gi,'круг заклинания минус $2 (минимум $1)')
+   .replace(/\[\[max\((\d+),\s*floor\(@flags\.dnd5e\.summon\.level\s*\/\s*2\)\)\]\](?:\{Количество атак\})?/gi,'Число атак — половина круга заклинания с округлением вниз (минимум $1)')
+   .replace(/\[\[\/\s+r\s+/gi,'[[/r ').replace(/\[\[\/attack\]\]/gi,'бонус атаки не указан')
+   .replace(/\[\[\/damage average\]\]\s*урон[а]?/gi,'урон не указан в экспорте')
+   .replace(/@srd5e\.userchar\.spellAttackRanged(?:\s*\(ваш модификатор броска атаки заклинанием\))?/gi,'ваш бонус атаки заклинанием')
+   .replace(/(?:уровень|круг)\s+(\(\d+ яч[а-яё]+)\}/gi,'круг $1)')
+   .replace(/\[\[\/damage\s+average extended\]\]/gi,'средний урон по описанию');
+ }
  for(let i=0;i<3;i++)s=s.replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#0*39;|&apos;/gi,"'").replace(/&nbsp;/gi,' ').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>');
  s=s.replace(/<\/(?:p|div|li|h[1-6])\s*>|<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,' ');
  s=s.replace(/(?:&|@)*(?:reference|eference)(?:\[[^\]]*\])?\{([^}]+)\}/gi,'$1');
@@ -38,13 +57,20 @@ function clean(value,paragraphs=false){
  const mechanical={acid:'кислота',bludgeoning:'дробящий',cold:'холод',fire:'огонь',force:'силовой',lightning:'электричество',necrotic:'некротический',piercing:'колющий',poison:'яд',psychic:'психический',radiant:'излучение',slashing:'рубящий',thunder:'звук',blinded:'ослеплённый',charmed:'очарованный',deafened:'оглохший',exhaustion:'истощение',frightened:'испуганный',grappled:'схваченный',incapacitated:'недееспособный',invisible:'невидимый',paralyzed:'парализованный',petrified:'окаменевший',poisoned:'отравленный',prone:'сбит с ног',restrained:'опутанный',stunned:'ошеломлённый',unconscious:'бессознательный',nonmagical:'немагический',magical:'магический',unarmed:'безоружный',melee:'ближний бой',ranged:'дальний бой'};
  s=s.replace(/\b(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder|blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious|nonmagical|magical|unarmed|melee|ranged)\b/gi,x=>mechanical[x.toLowerCase()]);
 
- s=s.replace(/\s+([,.;!?])/g,'$1');
+ s=s.replace(/\s+([,.;!?])/g,'$1')
+  .replace(/(\d+ яч[а-яё]+)\}/gi,'$1)').replace(/([а-яё])\}(?=[\s.,]|$)/gi,'$1')
+  .replace(/([,;:])(?=[а-яё])/gi,'$1 ').replace(/(^|[^а-яё])испытание\s+(?=(?:Силы|Ловкости|Телосложения|Интеллекта|Мудрости|Харизмы)\s+(?:со\s+)?СЛ)/gi,'$1спасбросок ');
  return (paragraphs?s.replace(/[^\S\n]+/g,' ').replace(/\n\s*\n+/g,'\n').trim():s.replace(/\s+/g,' ').trim());
 }
 const norm=s=>clean(s).toLowerCase().replace(/ё/g,'е').replace(/\s*\([^)]*\)/g,'').trim();
-function list(value){if(Array.isArray(value))return value.map(v=>clean(v)).filter(Boolean);if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>`${modes[k]||senses[k]||k}: ${clean(v)}`);return clean(value).split(/\s*[,;]\s*/).filter(x=>x&&x!=='—');}
+function list(value){if(Array.isArray(value))return value.map(v=>clean(v)).filter(Boolean);if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>`${modes[k]||senses[k]||k}: ${clean(v)}`);return clean(value).split(/\s*[,;]\s*(?![^()]*\))/).filter(x=>x&&x!=='—');}
 function chips(value){const parts=list(value);return parts.length?parts.map(x=>`<span class="bestiary-chip">${esc(x)}</span>`).join(''):'<span class="bestiary-empty">Не указано</span>';}
-function languageText(value){return clean(value).replace(/all languages/gi,'все языки').replace(/understands/gi,'понимает').replace(/but (?:can.not|cannot) speak/gi,'но не может говорить').replace(/\b(common|draconic|dwarvish|elvish|giant|gnomish|goblin|halfling|orc|abyssal|celestial|infernal|primordial|sylvan|undercommon|deep_speech|deep speech|aquan|auran|ignan|terran|telepathy)\b/gi,x=>languages[x.toLowerCase().replace(' ','_')]||x);}
+Object.assign(languages,{deep:'Глубинная речь',druidic:'Друидический',cant:'Воровской жаргон',gith:'Гитский',gnoll:'Гнолльский',aarakocra:'Ааракокра'});
+function languageText(value){
+ return clean(value).replace(/\bcustom,\s*/gi,'').replace(/it knew in life/gi,'которые знало при жизни').replace(/but doesn't speak it/gi,'но не говорит на нём').replace(/one language known by its creator/gi,'один из языков создателя').replace(/\bany (one|two|three|four) languages?\b/gi,(_,n)=>({one:'один любой язык',two:'два любых языка',three:'три любых языка',four:'четыре любых языка'})[n.toLowerCase()])
+  .replace(/all languages/gi,'все языки').replace(/understands/gi,'понимает').replace(/but (?:can.not|cannot|can['’]t) speak/gi,'но не может говорить')
+  .replace(/\b(?:deep speech|[a-z_]+)\b/gi,x=>Object.hasOwn(languages,x.toLowerCase().replace(' ','_'))?languages[x.toLowerCase().replace(' ','_')]:x);
+}
 function srdKey(m){return String(m.name||'').split('/').at(-1).trim().toLowerCase().replace(/\s+/g,' ');}
 function enrich(m,srd){
  if(!srd)return false;
@@ -70,15 +96,26 @@ function applyStructure(m,source){
  return true;
 }
 function organize(monster){
- const m=structuredClone(monster);
+ // Entry objects and section arrays are replaced below. No nested input is mutated.
+ const m={...monster};
  if(!m._foundryRaw && srdKey(m)==='vecna the archlich'){m.senses='Истинное зрение 120 фт., Пассивное восприятие 25';m._sensesUnverified=false;m.skills='Восприятие +15, История +14, Магия +22, Проницательность +15';m.damage_immunities='яд; дробящий, колющий и рубящий от немагических атак';}
  if(!m._foundryRaw && srdKey(m)==='strahd von zarovich'){m._regularActionNames=['безоружный удар','укус'];m.senses='Тёмное зрение 120 фт.';m._sensesUnverified=false;m.skills='Восприятие +12, Магия +15, Религия +10, Скрытность +14';m.languages='Общий, Бездны, Великанский, Драконий, Инфернальный, Эльфийский';}
- const sections=['features','actions','bonus_actions','reactions','legendary_actions','lair_actions','regional_effects'];
- const entries=sections.flatMap(section=>(Array.isArray(m[section])?m[section]:[]).map(item=>({...item,section,name:clean(item.name),_sourceDescription:item._sourceDescription??item.description,_displayDescription:item._displayDescription??item.description,description:clean(item.description,true)})));
+ const sections=['features','actions','bonus_actions','reactions','legendary_actions','mythic_actions','lair_actions','regional_effects'];
+ const entries=sections.flatMap(section=>(Array.isArray(m[section])?m[section]:[]).map(item=>{
+  const display=String(item._displayDescription??item.description??'')
+   .replace(/\[\[lookup @name(?: \w+)?\]\]/gi,()=>String(m.name||'Существо').split(' / ')[0].trim())
+   .replace(/\[\[lookup @abilities\.(\w+)\.mod\]\]/gi,(_,ability)=>m.stats?.[ability]?.mod??'модификатор характеристики');
+  return {...item,section,name:clean(item.name),_sourceDescription:item._sourceDescription??item.description,_displayDescription:display,description:clean(display,true)};
+ }));
  const intro=entries.find(x=>/^легендарные действия$/i.test(x.name));
+ const mythic=entries.find(x=>/^мифические действия$/i.test(x.name));
+ const prefix=/^мифическ(?:ие действия|ое действие):\s*/i;
+ const optionName=s=>String(s).replace(prefix,'').replace(/\s*\((?:стоит|стоимость|затрат[аы]?|costs?)\s*\d+[^)]*\)/gi,'').trim().replace(/\.$/,'').toLowerCase().replace(/ё/g,'е');
+ const labels=entry=>new Set((entry?.description||'').split('\n').slice(1).map(optionName));
+ const inLegend=labels(intro),inMythic=labels(mythic);
  const legendaryText=clean(intro?.description);m.legendaryCount=Number(legendaryText.match(/(?:совершить|совершает|использовать)\s+(\d+)\s+легендарн/i)?.[1])||m._sourceLegendaryCount||null;
  const legendaryNames=new Map();
- if(intro)for(const e of entries){if(e===intro||e.name==='—'||e.name.length<3)continue;const name=e.name.replace(/\s*\([^)]*\)/g,'');const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const match=legendaryText.match(new RegExp('(?:^|[.!?]\\s+)'+escaped+'(?:\\s*\\(([^)]*)\\))?\\.','i'));if(match)legendaryNames.set(norm(e.name),Number(match[1]?.match(/\d+/)?.[0])||1);}
+ if(intro)for(const e of entries){if(e===intro||e.name==='—'||e.name.length<3||e._rawSection)continue;const name=e.name.replace(/\s*\([^)]*\)/g,'');const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const match=legendaryText.match(new RegExp('(?:^|[.!?]\\s+)'+escaped+'(?:\\s*\\(([^)]*)\\))?\\.','i'));if(match)legendaryNames.set(norm(e.name),Number(match[1]?.match(/\d+/)?.[0])||1);}
  for(const s of sections)m[s]=[];const seen=new Set();
  for(const e of entries){let section=e.section;
   const attack=/атака (?:оружием|заклинанием)|(?:рукопашная|дистанционная) атака/i.test(e.description);
@@ -101,19 +138,49 @@ function organize(monster){
   else if(srdKey(m)==='vecna the archlich' && ['полет проклятых','гнилая судьба','заклинания'].includes(norm(e.name)))section='actions';
   else if(section==='features' && /^(мультиатака|.*дыхание|(?:пугающее|ужасающее) присутствие)(?:\s|$)/i.test(e.name))section='actions';
   if(/^легендарн(?:ая устойчивость|ое сопротивление)/i.test(e.name)){section='features';e.name=e.name.replace(/Легендарная устойчивость/i,'Легендарное сопротивление');}
-  const key=section+'|'+norm(e.name)+( /^легендарное сопротивление/i.test(e.name)?'':'|'+norm(e.description));if(seen.has(key))continue;seen.add(key);
-  if(e===intro){const cut=e.description.search(/(?:Обнаружение|Атака хвостом|Атака крыльями)\./);if(cut>=0)e.description=e.description.slice(0,cut).trim();}
+  // A named list in the introduction can disambiguate mislabeled mythic options.
+  const label=optionName(e.name);
+  if(e===intro||e===mythic){
+   section=e===intro?'legendary_actions':'mythic_actions';
+   e.intro=true;delete e.cost;
+   const names=new Set(entries.filter(i=>i.section==='legendary_actions'||i.section==='mythic_actions'||prefix.test(i.name)).map(i=>optionName(i.name)));
+   // Strip only standalone duplicates that also have a full entry. Preserve limits,
+   // costs published only in the introduction and extra paragraphs (e.g. Tiamat).
+   e._displayDescription=e._displayDescription.split('\n').filter((s,n)=>{
+    if(n===0||!names.has(optionName(s)))return true;
+    const cost=s.match(/\((?:стоит|стоимость|затрат[аы]?|costs?)\s*(\d+)/i);
+    return cost&&!entries.some(i=>i.cost===Number(cost[1])&&optionName(i.name)===optionName(s));
+   }).join('\n');
+   e.description=clean(e._displayDescription,true);
+  }else if(prefix.test(e.name)||section==='legendary_actions'&&inMythic.has(label)){
+   section=inLegend.has(label)&&!inMythic.has(label)?'legendary_actions':'mythic_actions';
+   e.name=e.name.replace(prefix,'');
+  }else if(/^ответные действия(?:\s*[–—-]\s*Примечание)?$/i.test(e.name)&&entries.some(i=>i.section==='reactions'&&i!==e)){
+   m.reactionIntro={...e,intro:true};continue;
+  }else if(/^Эффекты на местности$/i.test(e.name))section='regional_effects';
+  else if(section==='features'&&/^Мультиатака$/i.test(e.name))section='actions';
+  const key=section+'|'+e.name.toLowerCase()+'|'+e.description.toLowerCase()+'|'+(e.cost||'');if(seen.has(key))continue;seen.add(key);
   const {section:old,...item}=e;
   if(srdKey(m)==='vecna the archlich' && norm(item.name)==='полет проклятых' && !item.name.includes('('))item.name+=' (перезарядка 5–6)';
   const recharge=item.description.match(/^\((перезарядка[^)]*|\d+\s*(?:в день|раз[^)]*|\/день))\)\s*/i);
-  if(recharge && !item.name.includes('(')){item.name+=' ('+recharge[1]+')';item.description=item.description.slice(recharge[0].length);item._displayDescription=String(item._displayDescription||'').replace(/^\((?:перезарядка[^)]*|\d+\s*(?:в день|раз[^)]*|\/день))\)\s*/i,'');}
+  if(recharge && (!item.name.includes('(')||item.name.toLowerCase().replace(/[–—]/g,'-').includes(recharge[1].toLowerCase().replace(/[–—]/g,'-')))){
+   if(!item.name.includes('('))item.name+=' ('+recharge[1]+')';
+   item.description=item.description.slice(recharge[0].length);item._displayDescription=String(item._displayDescription||'').replace(/^\((?:перезарядка[^)]*|\d+\s*(?:в день|раз[^)]*|\/день))\)\s*/i,'');
+  }
   if(srdKey(m)==='ancient white dragon' && section==='lair_actions'){for(const field of ['description','_displayDescription'])item[field]=String(item[field]||'').replace(/Существо, завершающее свой ход в этом тумане, получает [^.]+урона холодом\./,'');}
   if(section==='legendary_actions'){item.cost ||= Number(item.name.match(/(?:стоит|стоимость|затрат[аы]|costs?)\s*(\d+)/i)?.[1])||null;item.name=item.name.replace(/^Легендарное действие:\s*/i,'');}
   m[section].push(item);
  }
- m.legendary_actions.sort((a,b)=>Number(/^легендарные действия$/i.test(b.name))-Number(/^легендарные действия$/i.test(a.name)));
+ for(const section of ['legendary_actions','mythic_actions','reactions'])m[section].sort((a,b)=>Number(!!b.intro)-Number(!!a.intro));
  m.actions.sort((a,b)=>Number(/^мультиатака/i.test(b.name))-Number(/^мультиатака/i.test(a.name)));
- for(const key of ['skills','saves','speed','senses','damage_resistances','damage_immunities','condition_immunities'])m[key]=typeof m[key]==='object'?m[key]:clean(m[key]);
+ for(const key of ['skills','saves','speed','senses','damage_resistances','damage_immunities','damage_vulnerabilities','condition_immunities'])m[key]=typeof m[key]==='object'?m[key]:clean(m[key]);
+ if(m._foundryRaw){
+  if(m.damage_immunities==='silver')m.damage_immunities='Серебро — уточните условие в источнике';
+  if(/\(парение\)$/.test(m.speed)&&/Полёт \d+ фт\./.test(m.speed))
+   m.speed=m.speed.replace(/\s*\(парение\)$/i,'').replace(/Полёт \d+ фт\./,'$& (парение)');
+  const states={surprised:'застигнут врасплох',diseased:'болезнь',bleeding:'кровотечение',cursed:'проклятие',silenced:'немота',transformed:'превращение'};
+  m.condition_immunities=m.condition_immunities.replace(/\b(?:surprised|diseased|bleeding|cursed|silenced|transformed)\b/g,k=>states[k]);
+ }
  m.languages=languageText(m.languages);m.type=types[String(m.type).toLowerCase()]||clean(m.type);
  return m;
 }
@@ -144,5 +211,71 @@ function renderText(raw,options={}){
  for(let i=0;i<tokens.length;i++)html=html.replace('ZZBESTIARYTOKEN'+i+'ZZ',tokens[i]);
  return html.replace(/\n+/g,'<br>');
 }
-root.Bestiary={applyStructure,renderText,clean,esc,chips,list,organize,enrich,srdKey,languageText,skillLabels};if(typeof module!=='undefined'&&module.exports)module.exports=root.Bestiary;
+function parseHP(value){
+ const s=String(value??'').toLowerCase().replace(/[\s]/g,'').replace(/к/g,'d').replace(/−/g,'-');
+ if(/^\d+$/.test(s)&&Number(s)>0)return {average:Number(s),formula:s};
+ const match=s.match(/^(\d*)d(\d+)((?:[+-]\d+)*)$/);
+ if(!match)return null;
+ const count=Number(match[1]||1),sides=Number(match[2]);
+ const bonus=(match[3].match(/[+-]\d+/g)||[]).reduce((a,v)=>a+Number(v),0);
+ const average=Math.floor(count*(sides+1)/2+bonus);
+ if(count<1||count>1000||sides<1||sides>10000||!Number.isSafeInteger(average)||average<=0)return null;
+ return {average,formula:count+'d'+sides+(bonus?(bonus>0?'+':'')+bonus:'')};
+}
+function reconcileCatalogue(rows,details){
+ const groups=new Map();
+ for(const row of rows){
+  const key=row.name.trim().toLowerCase();
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(row);
+ }
+ return Array.from(groups,([key,options])=>{
+  const m=details.get(key);
+  if(!m?._foundryRaw||m._customMonster)return options[0];
+  const row=options.find(r=>r.cr===m.cr&&parseHP(r.hpFormula)?.average===m.hp&&r.ac===m.ac)
+    ||options.find(r=>r.cr===m.cr&&parseHP(r.hpFormula)?.average===m.hp)||options.find(r=>r.cr===m.cr)||options[0];
+  const parsed=parseHP(row.hpFormula);
+  m._multipleVersions=options.length>1;
+  const useAverage=Number(m.hp)>0&&(!parsed||m._multipleVersions&&parsed.average!==m.hp);
+  m.hpFormula=useAverage?String(m.hp):parsed?.formula||'';
+  m.initBonus=row.initBonus;
+  return {...row,ac:m.ac>0?m.ac:row.ac,cr:m.cr,hpFormula:m.hpFormula,hpAvg:useAverage?m.hp:parsed?.average??m.hp};
+ });
+}
+function factKey(m){return [m.source?.book,m.cr,m.hp,...abilities.map(k=>m.stats?.[k]?.score)].join('/');}
+function applyFacts(m,manifest){
+ if(!m._foundryRaw||m._customMonster||m.source?.rules!=='2014')return m;
+ const entry=manifest?.[m.uuid?.split('.').pop()];
+ if(!entry||entry.key!==factKey(m))return m;
+ if(entry.ac===m.ac)m.acOrigin=entry.armor;
+ if(entry.tags)m.subtype=entry.tags;
+ if(entry.alternateCR)m.alternateCR=entry.alternateCR;
+ if(entry.warning)m._sourceWarning=entry.warning;
+ for(const [section,name,description] of entry.restored||[]){
+  const item=m[section]?.find(i=>i.name===name&&!i.description&&!i._displayDescription);
+  if(item){item._displayDescription=description;item.description=clean(description,true);}
+ }
+ for(const [from,name,to] of entry.moves||[]){
+  if(!['features','actions','reactions','bonus_actions'].includes(from)||!['reactions','bonus_actions'].includes(to))continue;
+  const index=m[from]?.findIndex(i=>i.name===name);
+  if(index>=0&&!m[to].some(i=>i.name===name))m[to].push(...m[from].splice(index,1));
+ }
+ for(const [name,cost] of entry.mythicCost||[]){
+  const option=m.mythic_actions.find(i=>i.name===name&&!i.cost);
+  if(option)option.cost=cost;
+ }
+ for(const field of ['speed','senses','damage_resistances','damage_immunities']){
+  const pair=entry.changes?.[field];
+  if(pair&&m[field]===pair[0])m[field]=pair[1];
+ }
+ return m;
+}
+function abilityHint(m,key){
+ const skillMap={str:['athletics'],dex:['acrobatics','sleight-of-hand','stealth'],con:[],int:['arcana','history','investigation','nature','religion'],wis:['animal-handling','insight','medicine','perception','survival'],cha:['deception','intimidation','performance','persuasion']};
+ const mod=m.stats?.[key]?.mod;
+ const bonus=Number.isFinite(mod)?(mod>=0?'+':'')+mod:'?';
+ const value=(field,label)=>list(m[field]).find(s=>s.startsWith(label+' '))?.slice(label.length+1)||bonus;
+ return [abilityLabels[key]+' '+bonus,'Спасбросок '+value('saves',abilityLabels[key]),...skillMap[key].map(k=>skillLabels[k]+' '+value('skills',skillLabels[k]))].join(' · ');
+}
+root.Bestiary={applyFacts,factKey,parseHP,reconcileCatalogue,abilityHint,applyStructure,renderText,clean,esc,chips,list,organize,enrich,srdKey,languageText,skillLabels};if(typeof module!=='undefined'&&module.exports)module.exports=root.Bestiary;
 })(typeof globalThis!=='undefined'?globalThis:window);

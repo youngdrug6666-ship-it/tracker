@@ -5,8 +5,12 @@ assert.deepEqual(get('Fog Cloud').subclasses,['Гений (колдун) · Ма
 assert(get('Web').subclasses.includes('Круг земли (друид) · Подземье'));
 assert(get('Detect Thoughts').subclasses.includes('Великий Древний (колдун)'));
 assert(metadata.every(s=>!s.subclasses.some(x=>/Коллегия знаний|Eldritch|Arcane Trickster/.test(x))));
-assert.equal(metadata.length,JSON.parse(fs.readFileSync('spells_full.json')).length);
-const h=fs.readFileSync('index.html','utf8');const ctx={Bestiary:B};vm.createContext(ctx);
+const zlib=require('node:zlib');
+const source=JSON.parse(zlib.gunzipSync(Buffer.from(require('../foundry-data.json').files.map(f=>fs.readFileSync(f,'utf8')).join(''),'base64')));
+assert.equal(metadata.length,new Set(source.spells.map(s=>s.source.book+'|'+s.name)).size);
+assert(get('Conjure Elemental').classes.includes('Друид'));
+assert(get('Enlarge/Reduce').accessKnown && get('Blindness/Deafness').accessKnown);
+const h=fs.readFileSync('index.html','utf8');const ctx={SpellCatalogue:require('../spell-catalogue'),Bestiary:B};vm.createContext(ctx);
 vm.runInContext(h.slice(h.indexOf('    function spellParameter'),h.indexOf('    function renderSpellcasting')),ctx);
 for(const [raw,want] of [['inst','Мгновенно'],['touch','Касание'],['self','На себя'],['perm','Постоянно'],['1 minute','1 мин.']])assert.equal(ctx.spellParameter(raw),want);
 vm.runInContext(h.slice(h.indexOf('    function wrapDiceFormulas'),h.indexOf('    function rollDiceFormula')),ctx);
