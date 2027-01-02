@@ -22,3 +22,67 @@ body{background:linear-gradient(#090c1540,#090c1566),url('fon.jpg') center/cover
 @media(min-width:1050px){.health-badge,.ally-metric,.state-badge{font-size:clamp(15px,1.15vw,24px)}}
 @media(max-width:850px){.display-layout{overflow-x:clip}.carousel-controls{max-width:100%;gap:6px;flex-wrap:wrap}#position{min-width:50px}.display-header{gap:8px;flex-wrap:wrap}.header-tools{flex-wrap:wrap}}
 @media(max-width:600px){.header-tools{justify-content:space-between;width:100%}.display-title{display:none}.order-panel{max-height:50dvh}.carousel-controls button{padding:8px 10px}.order-caption.upcoming{margin:5px 0 8px}.card-heading{max-height:54%}}
+
+/* Reserve an asymmetric canvas for the rising fire, clear of the name below. */
+#stage { margin-top: clamp(8px, calc(6vh - 16px), 38px) }
+.turn-flames {
+  --side: clamp(32px, 7.5vw, 130px);
+  --top: clamp(22px, 6vh, 52px);
+  inset: calc(-1 * var(--top)) calc(-1 * var(--side)) -14px;
+}
+.public-card.active:not(.deck-exit) .art-frame {
+  animation: none;
+  box-shadow: 0 0 0 2px #f4daff, 0 0 10px 4px #d269ff, 0 0 28px 8px #9925fb9e,
+              0 0 65px 16px #5003c37a, 0 10px 44px #000b;
+}
+.public-card.active:not(.deck-exit) .card-status {
+  background: linear-gradient(90deg, transparent, #240b47e8 24% 76%, transparent);
+  color: #ffefff;
+  text-shadow: 0 0 8px #d16dff;
+  letter-spacing: .12em;
+}
+.turn-flames:empty::before {
+  content: "";
+  position: absolute;
+  inset: var(--top) var(--side) 14px;
+  border-radius: 24px;
+  border: 2px solid #fff4ff;
+  box-shadow: 0 -7px 12px 4px #af56ff, 0 -10px 25px 1px #711cff;
+  animation: haloPulse 1.8s ease-in-out infinite alternate;
+}
+.turn-flames:empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-inline: var(--side) solid transparent;
+  background:
+    radial-gradient(ellipse at 50% 105%,#efd3ff,#ae45ff9c 28%,transparent 62%) 0 0/31px var(--top) repeat-x,
+    radial-gradient(ellipse at 50% 118%,#ffe8ff,#aa21ff96 34%,transparent 75%) 0 0/47px var(--top) repeat-x,
+    radial-gradient(ellipse 4px 8px at 72% 45%,#ffe8ff,#ad35ff88 45%,transparent) 0 0/var(--side) 54px repeat-y,
+    radial-gradient(ellipse 4px 8px at 28% 65%,#ffe8ff,#ad35ff88 45%,transparent) 100% 0/var(--side) 71px repeat-y;
+  background-origin: padding-box,padding-box,border-box,border-box;
+  background-clip: padding-box,padding-box,border-box,border-box;
+  mask-image: linear-gradient(transparent,black var(--top),black 84%,transparent);
+  animation: haloRise 1.35s linear infinite;
+}
+@keyframes haloRise { to { background-position:31px 0,-47px 0,0 -108px,100% -142px } }
+@keyframes haloPulse { from {opacity:.4} to {opacity:1} }
+@media (max-width: 850px) {
+  #stage { margin-top: 12px }
+  .turn-flames { --side: 30px; --top: 30px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-flames:empty::before,.turn-flames:empty::after { animation:none }
+}
+
+/* Save room for longer names beside the portrait and initiative. */
+.order-name { hyphens:auto }
+@media (min-width:851px) and (max-width:1399px) {
+  .order-panel { padding:16px }
+  .order-item { grid-template-columns:22px 44px minmax(0,1fr) 36px; gap:7px; padding:9px 7px }
+}
+@media (min-width:851px) and (max-width:1179px) {
+  .order-panel { padding:12px }
+  .order-item { grid-template-columns:20px 36px minmax(0,1fr) 32px; gap:5px }
+  .order-image { width:36px; height:36px }
+}
