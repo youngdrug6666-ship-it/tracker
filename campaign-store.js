@@ -39,6 +39,7 @@ async function open(){
        if(!Array.isArray(index?.ids)||!index.ids.length||!Number.isSafeInteger(index.version))throw Error('Повреждён список кампаний');
        version=index.version;
        const entries=[];
+       if(new Set(index.ids).size!==index.ids.length)throw Error('Повтор кампании в сохранении');
        for(const id of index.ids)store.get(key(id)).onsuccess=guard(value=>{
          entries.push([id,value]);
          if(entries.length===index.ids.length)done(check({sessions:Object.fromEntries(entries),current:index.current}));
@@ -90,4 +91,3 @@ async function open(){
 }
 root.CampaignStore={open};
 })(window);
-

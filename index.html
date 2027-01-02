@@ -7,11 +7,11 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="/tracker/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/tracker/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/tracker/favicon-16x16.png">
-<link rel="manifest" href="/tracker/site.webmanifest">
+<link rel="manifest" href="site.webmanifest">
 <link rel="mask-icon" href="/tracker/safari-pinned-tab.svg" color="#5bbad5">
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="vendor/fa/css/all.min.css">
 
 	
     <style>
@@ -884,21 +884,6 @@ body [data-tooltip]::before,body [data-tooltip]::after{content:none!important;di
 .ally-toggle[aria-pressed="true"]{border-color:#8dc49b55;background:#315d3e66;color:#bde7bd}
 .combat-team-hero{font-size:10px;color:#a8c79b;padding:4px 9px}
 .combat-card.ally-card{border-left-color:#9bcd6c;background-color:rgba(32,60,42,.7)}
-.combat-card.batch-selected{outline:2px solid #d5b96c;outline-offset:3px}
-.combat-card.batch-selected .combat-select-label{color:#f2d99b}
-#batchDamagePanel{position:sticky;top:calc(var(--top-bar-offset) + 8px);z-index:150;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin:8px 2px 18px;padding:12px 16px;border:1px solid #b99c5d66;border-radius:16px;background:rgba(20,30,43,.97);box-shadow:0 8px 24px #0005;color:#f4e9d5;backdrop-filter:blur(12px)}
-#batchDamagePanel[hidden]{display:none}
-.batch-heading{display:flex;align-items:center;gap:10px}.batch-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#b99c5d22;color:#e4c67d;font-size:19px}
-.batch-heading strong{display:block;font-size:13px}.batch-heading small{display:block;font-size:10px;color:#97a7bb;margin-top:2px}
-.batch-controls{display:flex;align-items:end;gap:8px}
-#batchDamagePanel label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#b8c5d4}
-#batchDamagePanel input{box-sizing:border-box;width:85px;height:34px;padding:6px 10px;background:#0d1723;color:#fff;border:1px solid #607187;border-radius:8px;font-size:14px}
-#batchDamagePanel button{height:34px;padding:7px 12px;border:1px solid #b69b6055;border-radius:8px;background:#b99c5d22;color:#f4dfb1;cursor:pointer;font-size:11px;font-weight:600}
-#batchDamagePanel .batch-apply{background:#b89b5f;color:#17202c;border-color:#cfb77e}
-#batchDamagePanel .batch-clear{width:34px;padding:0;background:transparent;color:#aab8c9;border-color:#74869b44}
-#batchDamagePanel .batch-note{flex-basis:100%;font-size:10px;color:#91a2b7;border-top:1px solid #8394ac22;padding-top:7px}
-@media(max-width:480px){#batchDamagePanel{gap:8px;padding:10px 12px;border-radius:12px}.batch-heading{gap:7px}.batch-symbol{width:28px;height:28px}.batch-heading strong{font-size:12px}.batch-heading small{display:none}.batch-controls{gap:5px}#batchDamagePanel input{width:64px}#batchDamagePanel button{padding:6px 8px}.combat-tools{min-height:32px}}
-
 /* Card actions occupy the existing name row without increasing card height. */
 .combat-card .card-header{gap:3px;align-items:center}
 .combat-card .name-input{padding-right:88px}
@@ -1014,10 +999,10 @@ html{scrollbar-gutter:stable}
             </div>
             <button class="btn" id="prevTurnBtnTop" data-tooltip="Предыдущий ход"><i class="fa-solid fa-angle-left fa-icon"></i></button>
             <button class="btn btn-primary" id="nextTurnBtnTop" data-tooltip="Следующий ход" aria-label="Следующий ход"><span class="btn-label"><i class="fa-solid fa-angle-right fa-icon"></i>Следующий ход</span></button>
-            <button class="btn btn-primary" id="sortInitBtn" data-tooltip="Сортировать по убыванию инициативы"><span class="btn-label"><i class="fa-solid fa-hand-fist fa-icon"></i>Сортировать по иниц</span></button>
-            <button class="btn" id="undoCombatBtn" disabled aria-label="Отменить последнее действие"><i class="fa-solid fa-rotate-left"></i> Отменить</button>
+            <button class="btn btn-primary" id="sortInitBtn" data-tooltip="Сортировать по убыванию инициативы"><span class="btn-label"><i class="fa-solid fa-arrow-down-wide-short fa-icon"></i>Порядок ходов</span></button>
+            <button class="btn" id="undoCombatBtn" disabled aria-label="Отменить последнее действие"><i class="fa-solid fa-rotate-left"></i><span class="undo-label">Отменить</span></button>
             <button class="btn" id="rollAllInitBtn" style="background:#91220b;" data-tooltip="Один бросок инициативы для всех монстров с одинаковым названием"><span class="btn-label"><i class="fa-solid fa-hand-fist fa-icon"></i>Инициатива монстрам</span></button>
-            <button class="btn" id="rollEveryoneInitBtn" data-tooltip="Монстры — по группам, герои — отдельным броском"><span class="btn-label">🎲 Инициатива всем</span></button><button class="btn" id="toggleBtn" data-tooltip="Открыть бестиарий"><span class="btn-label"><i class="fa-solid fa-dragon fa-icon"></i>Бестиарий</span></button>
+            <button class="btn" id="rollEveryoneInitBtn" data-tooltip="Монстры — по группам, герои — отдельным броском"><span class="btn-label"><i class="fa-solid fa-dice-d20 fa-icon"></i>Инициатива всем</span></button><button class="btn" id="toggleBtn" data-tooltip="Открыть бестиарий"><span class="btn-label"><i class="fa-solid fa-dragon fa-icon"></i>Бестиарий</span></button>
             <button class="btn" id="toggleSpellsBtn" data-tooltip="Все заклинания"><span class="btn-label"><i class="fa-solid fa-scroll fa-icon"></i>Заклинания</span></button>
 			
 
@@ -1100,43 +1085,46 @@ html{scrollbar-gutter:stable}
         <p style="margin-top:15px; text-align:right;"><em>Приятной игры! 🐉</em></p>
     </div>
 </div>
-<div id="detailModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h2 id="detailName"></h2><img id="detailImage" style="max-width:200px; border-radius:20px; margin:0 auto; display:block;"><div class="monster-summary-row"><span class="monster-summary-pill"><strong>КД</strong> <span id="detailAC"></span></span><span class="monster-summary-pill"><strong><i class="fa-solid fa-shoe-prints"></i> Скорость</strong> <span id="detailSpeed"></span></span><span class="monster-summary-pill"><strong>Хиты</strong> <span id="detailHP"></span></span><span class="monster-summary-pill"><strong>CR</strong> <span id="detailCR"></span></span><span class="monster-summary-pill"><strong>Тип</strong> <span id="detailType"></span></span></div><div><strong>Размер/Мировоззрение:</strong> <span id="detailSizeAlign"></span></div><div><strong>Чувства:</strong> <span id="detailSenses"></span></div><div><strong>Языки:</strong> <span id="detailLanguages"></span></div><div><strong>Спасброски:</strong> <span id="detailSaves"></span></div><div><strong>Навыки:</strong> <span id="detailSkills"></span></div><div><strong>Бонус мастерства:</strong> <span id="detailProfBonus"></span></div><div><strong>Опыт:</strong> <span id="detailXP"></span></div><hr><div><strong>Характеристики:</strong><div id="detailStats" class="monster-stats-grid"></div></div><hr><div><strong>Уязвимости:</strong> <span id="detailVulner"></span></div><div><strong>Сопротивления:</strong> <span id="detailResist"></span></div><div><strong>Иммунитеты (урон):</strong> <span id="detailImmun"></span></div><div><strong>Иммунитеты (состояния):</strong> <span id="detailCondImmun"></span></div><hr><section class="bestiary-section"><h3>Особенности</h3><ul id="detailFeatures"></ul></section><section class="bestiary-section"><h3>Действия</h3><ul id="detailActions"></ul></section><section class="bestiary-section"><h3>Бонусные действия</h3><ul id="detailBonusActions"></ul></section><section class="bestiary-section"><h3>Реакции</h3><ul id="detailReactions"></ul></section><section class="bestiary-section"><h3>Легендарные действия</h3><ul id="detailLegendary"></ul></section><section class="bestiary-section"><h3>Действия логова</h3><ul id="detailLairActions"></ul></section><section class="bestiary-section"><h3>Местные эффекты</h3><ul id="detailRegionalEffects"></ul></section><button type="button" class="btn" id="editMonsterBtn" style="margin:12px 0">Редактор монстра</button><button type="button" class="btn" id="hagCovenInfoBtn" hidden>✦ Шабаш карг · заклинания</button><button type="button" class="btn" id="deleteCustomMonsterBtn" hidden>Удалить своего монстра из бестиария</button><div id="detailDescription"></div><section id="detailSpellcastingSection"><hr><h3><i class="fa-solid fa-scroll fa-icon"></i> Заклинания</h3><div id="spellsContainer" class="spell-list">Загрузка...</div></section></div></div><div id="spellDetailModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h2 id="spellDetailName"></h2><div id="spellDetailContent"></div></div></div>
+<div id="detailModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h2 id="detailName"></h2><div id="detailSource" class="bestiary-source"></div><img id="detailImage" style="max-width:200px; border-radius:20px; margin:0 auto; display:block;"><div class="monster-summary-row"><span class="monster-summary-pill"><strong>КД</strong> <span id="detailAC"></span></span><span class="monster-summary-pill"><strong><i class="fa-solid fa-shoe-prints"></i> Скорость</strong> <span id="detailSpeed"></span></span><span class="monster-summary-pill"><strong>Хиты</strong> <span id="detailHP"></span></span><span class="monster-summary-pill"><strong>ПО</strong> <span id="detailCR"></span></span><span class="monster-summary-pill"><strong>Тип</strong> <span id="detailType"></span></span></div><div><strong>Размер/Мировоззрение:</strong> <span id="detailSizeAlign"></span></div><div><strong>Чувства:</strong> <span id="detailSenses"></span></div><div><strong>Языки:</strong> <span id="detailLanguages"></span></div><div><strong>Спасброски:</strong> <span id="detailSaves"></span></div><div><strong>Навыки:</strong> <span id="detailSkills"></span></div><div><strong>Бонус мастерства:</strong> <span id="detailProfBonus"></span></div><div><strong>Опыт:</strong> <span id="detailXP"></span></div><hr><div><strong>Характеристики:</strong><div id="detailStats" class="monster-stats-grid"></div></div><hr><div><strong>Уязвимости:</strong> <span id="detailVulner"></span></div><div><strong>Сопротивления:</strong> <span id="detailResist"></span></div><div><strong>Иммунитеты (урон):</strong> <span id="detailImmun"></span></div><div><strong>Иммунитеты (состояния):</strong> <span id="detailCondImmun"></span></div><hr><section class="bestiary-section"><h3>Особенности</h3><ul id="detailFeatures"></ul></section><section class="bestiary-section"><h3>Действия</h3><ul id="detailActions"></ul></section><section class="bestiary-section"><h3>Бонусные действия</h3><ul id="detailBonusActions"></ul></section><section class="bestiary-section"><h3>Реакции</h3><ul id="detailReactions"></ul></section><section class="bestiary-section"><h3>Легендарные действия</h3><ul id="detailLegendary"></ul></section><section class="bestiary-section"><h3>Мифические действия</h3><ul id="detailMythic"></ul></section><section class="bestiary-section"><h3>Действия логова</h3><ul id="detailLairActions"></ul></section><section class="bestiary-section"><h3>Местные эффекты</h3><ul id="detailRegionalEffects"></ul></section><button type="button" class="btn" id="editMonsterBtn" style="margin:12px 0">Редактор монстра</button><button type="button" class="btn" id="hagCovenInfoBtn" hidden>✦ Шабаш карг · заклинания</button><button type="button" class="btn" id="deleteCustomMonsterBtn" hidden>Удалить своего монстра из бестиария</button><div id="detailDescription"></div><section id="detailSpellcastingSection"><hr><h3><i class="fa-solid fa-scroll fa-icon"></i> Заклинания</h3><div id="spellsContainer" class="spell-list">Загрузка...</div></section></div></div><div id="spellDetailModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h2 id="spellDetailName"></h2><div id="spellDetailContent"></div></div></div>
 <div id="allSpellsModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h3>📚 Все заклинания</h3><div class="catalogue-search"><input type="search" id="spellSearchInput" placeholder="Поиск по названию" aria-label="Поиск заклинаний"></div><div class="catalogue-filters spell-filters"><label>Уровень<select id="spellLevelFilter"></select></label><label>Класс<select id="spellClassFilter"></select></label><label>Школа<select id="spellSchoolFilter"></select></label><label>Источник<select id="spellSourceFilter"></select></label></div><div class="catalogue-tools"><span id="spellResultCount" aria-live="polite"></span><button id="resetSpellFilters" type="button">Сбросить</button></div><div id="allSpellsList" class="spell-list" style="max-height:60vh;"></div></div></div>
 <div id="heroDetailModal" class="modal"><div class="modal-content hero-modal-content"><span class="close-modal">&times;</span><div id="heroDetailsContent"></div></div></div>
 <div class="modal" id="customModal" style="display:none;"><div class="modal-inner" style="background:#202b33; padding:28px; border-radius:48px; width:420px;"><h3>🐉 Создание монстра</h3><input id="customName" placeholder="Имя"><div><label>КД</label><input id="customAC" type="number" value="14"></div><div><label>Формула ХП</label><input id="customHPFormula" value="6d8+12"></div><div><label>Бонус иниц</label><input id="customInit" type="number" value="1"></div><button id="customCancel">Отмена</button><button id="customAdd">Добавить</button></div></div>
 
-<link rel="stylesheet" href="bestiary.css?v=5">
-<script src="bestiary.js?v=6"></script>
-<script src="foundry-data.js?v=4"></script>
+<link rel="stylesheet" href="bestiary.css?v=audit-2014.1">
+<script src="bestiary.js?v=audit-2014.1"></script>
+<script src="foundry-data.js?v=audit-2014.1"></script>
 <script src="lss-engine.js?v=audit-2014.1"></script>
-<script src="combat-labels.js?v=rename-3"></script>
+<script src="combat-labels.js?v=audit-2014.1"></script>
 <script src="hag-coven.js?v=rename-1"></script>
-<script src="spell-effects.js?v=coven-5"></script>
+<script src="spell-catalogue.js?v=audit-2014.1"></script>
+<script src="spell-effects.js?v=audit-2014.1"></script>
 <script src="campaign-store.js?v=1"></script>
 <script src="combat-history.js?v=1"></script>
 <script src="creature-import.js?v=1"></script>
 <script src="monster-builder.js?v=defenses-5"></script>
-<script src="monster-mechanics.js?v=3"></script>
+<script src="combat-rules.js?v=1"></script>
+<script src="encounter-tools.js?v=1"></script>
+<script src="monster-mechanics.js?v=audit-2014.1"></script>
 <script src="strahd-supplements.js?v=3"></script>
 <script src="coffin-spawn-variants.js?v=2"></script>
 <script src="strahd-boss-rules.js?v=2"></script>
 <script src="strahd-campaign.js?v=5"></script>
-<script src="tracker-backup.js?v=1"></script>
-<script src="full-backup.js?v=1"></script>
+<script src="tracker-backup.js?v=audit-2014.1"></script>
+<script src="full-backup.js?v=audit-2014.1"></script>
 <script src="player-display.js?v=audit-2014.1"></script>
-<script src="app-tooltips.js?v=2"></script>
+<script src="app-tooltips.js?v=audit-2014.1"></script>
 <link rel="stylesheet" href="monster-builder.css?v=4">
 <script src="feat-rules.js?v=audit-2014.1"></script>
 <script src="hero-card.js?v=audit-2014.1"></script>
 <script src="audio-mixer.js?v=6"></script>
 <script defer src="audio-defaults.js?v=2"></script>
-<script defer src="audio-player.js?v=track-sort-14"></script>
-<link rel="stylesheet" href="audio-player.css?v=mixer-4">
+<script defer src="audio-player.js?v=audit-2014.1"></script>
+<link rel="stylesheet" href="audio-player.css?v=audit-2014.1">
+<link rel="stylesheet" href="combat-ui.css?v=1">
 <script>
    (async function(){
     // ========== Глобальные данные ==========
     let combatants = [];
-    const selectedCombatants=new Set();
     let activeHeroDetailsId=null;
     let nextId = 1;
     let currentTurnIndex = 0;
@@ -1148,8 +1136,8 @@ html{scrollbar-gutter:stable}
     let monstersReady=false;
     let exportMonstersMap = new Map();
     let customMonstersEntries = [];
-    let allSpellsList = [];          // полные заклинания (spells_full.json)
-    let npcSpellsMap = new Map();    // связь "рус. имя NPC" -> Set(названий заклинаний) из spells.json
+    let allSpellsList = [];          // Foundry, с резервной копией в spells_full.json
+    let npcSpellsMap = new Map();    // полное имя NPC или однозначный русский вариант
 		let uuidMap = {}; // словарь ID -> название из actor-items-full.json
 async function loadUuidMap() {
     try {
@@ -1231,6 +1219,10 @@ async function loadUuidMap() {
         saveCurrentStateToSession();updateUndoButton();
         const hero=combatants.find(c=>c.id===activeHeroDetailsId);
         if(document.getElementById('heroDetailModal').style.display==='flex'&&hero)showHeroDetails(hero);
+        if(activeMonsterName&&activeMonsterCombatId!=null&&document.getElementById('detailModal').style.display==='flex'){
+            if(combatants.some(c=>c.id===activeMonsterCombatId))showMonsterDetails(activeMonsterName,true,activeMonsterCombatId);
+            else closeOneModal(document.getElementById('detailModal'));
+        }
         const spellForm=document.getElementById('spellCastForm');
         if(spellForm){document.getElementById('spellDetailModal').style.display='none';}
     }
@@ -1245,9 +1237,8 @@ async function loadUuidMap() {
         queueCombatHistory();
     }
     function loadSession(sessionId, initial=false) {
-        if (!sessions[sessionId]) return;
+        if (!Object.hasOwn(sessions,sessionId)) return;
         historyGeneration++;historyPending=false;
-        selectedCombatants.clear();
         currentSessionId = sessionId;
         const data = sessions[sessionId];
         knownMonsterTypes=Array.isArray(data.knownMonsterTypes)?data.knownMonsterTypes.filter(k=>typeof k==='string'):[];
@@ -1306,7 +1297,8 @@ async function loadUuidMap() {
     let campaignStore, pendingWrites=0, unsaved=false, revision=0;
     async function readCampaigns(){
         campaignStore=await CampaignStore.open();
-        return campaignStore.state;
+        const {state}=campaignStore;delete campaignStore.state;
+        return state;
     }
     async function persistCampaigns(){
         const id=++revision;
@@ -1334,7 +1326,7 @@ async function loadUuidMap() {
         if(stored){
             sessions=stored.sessions;
             const last=stored.current;
-            if (last && sessions[last]) currentSessionId = last;
+            if (last && Object.hasOwn(sessions,last)) currentSessionId = last;
             else currentSessionId = Object.keys(sessions)[0];
             loadSession(currentSessionId,true);
         } else {
@@ -1346,14 +1338,14 @@ async function loadUuidMap() {
 
     // ========== Загрузка бестиария ==========
     function avgFromFormula(formula) {
-        const match = formula?.replace(/\s/g, '').match(/(\d+)d(\d+)([+-]\d+)?/i);
+        const match = String(formula||'').replace(/\s/g, '').match(/(\d+)[dк](\d+)([+-]\d+)?/i);
         if (match) return Math.floor(parseInt(match[1]) * ((parseInt(match[2]) + 1) / 2) + (match[3] ? parseInt(match[3]) : 0));
         return parseInt(formula) || 30;
     }
     function rollHP(formula) {
         if (!formula) return { total: 24, rolls: [], formula };
-        const match = formula.replace(/\s/g, '').match(/(\d+)d(\d+)([+-]\d+)?/i);
-        if (!match) return { total: parseInt(formula) || 24, rolls: [], formula };
+        const match = String(formula).replace(/\s/g, '').match(/(\d+)[dк](\d+)([+-]\d+)?/i);
+        if (!match||Number(match[1])>1000||!Number(match[2])) return { total: parseInt(formula) || 24, rolls: [], formula };
         let total = match[3] ? parseInt(match[3]) : 0;
         let rolls = [];
         for (let i = 0; i < parseInt(match[1]); i++) {
@@ -1361,7 +1353,7 @@ async function loadUuidMap() {
             rolls.push(roll);
             total += roll;
         }
-        return { total, rolls, formula };
+        return { total:Math.max(1,total), rolls, formula };
     }
        // ========== ПАПКИ БЕСТИАРИЯ (ИСПРАВЛЕННЫЙ ВАРИАНТ) ==========
     const typeToFolder = {
@@ -1448,8 +1440,6 @@ function getFolderPlainName(type) {
                 { name: "Хобгоблин-капитан", ac: 17, hpFormula: "6d8+12", hpAvg: 39, initBonus: 1, folder: "Гуманоиды", cr: 2 }
             ];
 }
-        initFilters();
-        renderBestiary();
     }
 
     const sourceTitles={MM:'MM — Бестиарий',PHB:'PHB — Книга игрока',DMG:'DMG — Руководство мастера',XGE:'XGE — Руководство Занатара',TCE:'TCE — Котёл Таши',VGM:'VGM — Руководство Воло',MTF:'MTF — Том Морденкайнена',MPMM:'MPMM — Монстры мультивселенной',CoS:'CoS — Проклятие Страда'};
@@ -1485,7 +1475,11 @@ function getFolderPlainName(type) {
         fillCatalogueFilter('folderSelect',[CreatureImport.defaults,...monstersLibrary.map(m=>m.folder)],'Все группы');
         document.getElementById('npcFolders').replaceChildren(...Array.from(document.getElementById('folderSelect').options).slice(1).map(o=>new Option(o.text,o.value)));
         fillCatalogueFilter('crFilter',monstersLibrary.map(m=>m.cr),'Любая опасность',x=>'CR '+x);
-        const data=monstersLibrary.map(monsterFilterData);
+        const data=monstersLibrary.map(m=>{
+            const meta=monsterFilterData(m);
+            catalogueCache.set(m,{meta,search:searchNormalize(m.name)});
+            return meta;
+        });
         for(const [id,key,title] of [['monsterTypeFilter','type','Все виды'],['monsterSizeFilter','size','Все размеры'],['monsterAlignmentFilter','alignment','Любое мировоззрение'],['monsterSourceFilter','source','Все источники']])fillCatalogueFilter(id,data.map(m=>m[key]),title,key==='source'?x=>sourceTitles[x]||x:x=>x);
         document.getElementById('searchInput').oninput=renderBestiary;
         for(const id of ['folderSelect','crFilter','monsterTypeFilter','monsterSizeFilter','monsterAlignmentFilter','monsterSourceFilter'])document.getElementById(id).onchange=renderBestiary;
@@ -1496,77 +1490,84 @@ function getFolderPlainName(type) {
         return name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
     }
 
+    const catalogueCache=new WeakMap();
+    const searchNormalize=value=>String(value||'').toLowerCase().replace(/ё/g,'е').replace(/наккер/g,'накер').replace(/\s+/g,' ').trim();
     function renderBestiary() {
-        const searchNormalize=value=>String(value||'').toLowerCase().replace(/ё/g,'е').replace(/наккер/g,'накер').replace(/\s+/g,' ').trim();
         const search = searchNormalize(document.getElementById('searchInput').value);
+        const terms=search.split(' ').filter(Boolean);
         const folder = document.getElementById('folderSelect').value;
         const crVal = document.getElementById('crFilter').value;
         const extra={type:document.getElementById('monsterTypeFilter').value,size:document.getElementById('monsterSizeFilter').value,alignment:document.getElementById('monsterAlignmentFilter').value,source:document.getElementById('monsterSourceFilter').value};
         let filtered = monstersLibrary.filter(m => {
             if (folder !== 'all' && m.folder !== folder) return false;
-            if (search && !searchNormalize(m.name).includes(search)) return false;
+            const cached=catalogueCache.get(m);
+            if(search&&!terms.every(term=>(cached?.search||searchNormalize(m.name)).includes(term)))return false;
             if (crVal !== 'all' && m.cr != parseFloat(crVal)) return false;
-            const meta=monsterFilterData(m);for(const [key,value] of Object.entries(extra))if(value && value!=='all' && meta[key]!==value)return false;
+            const meta=cached?.meta||monsterFilterData(m);for(const [key,value] of Object.entries(extra))if(value && value!=='all' && meta[key]!==value)return false;
             return true;
         });
 
         const container = document.getElementById('monsterList');
         document.getElementById('monsterResultCount').textContent='Найдено: '+filtered.length;
-        if (search || folder!=='all' || crVal!=='all' || Object.values(extra).some(v=>v&&v!=='all')) {
-            let html = '';
-            filtered.forEach(m => {
-                html += `<div class="monster-item">
-                            <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:0.7rem;">КД ${m.ac} ❤️ ${m.hpAvg} <i class="fa-solid fa-dice-d20"></i>+${m.initBonus} | CR ${m.cr??'—'}</span></div>
-                            <button class="info-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Подробная информация"><i class="fa-thin fa-dragon fa-icon"></i> Инфо</button>
-                            <button class="add-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-ac="${m.ac}" data-hpformula="${m.hpFormula}" data-init="${m.initBonus}" data-tooltip="Добавить в бой"><i class="fa-solid fa-plus fa-icon"></i> Добавить</button>
-                         </div>`;
-            });
-            container.innerHTML = html || '<div style="padding:20px">Нет существ</div>';
-        } else {
-            const groups = Object.create(null);
-            groups[CreatureImport.defaults]=[];
-            filtered.forEach(m => { if(!groups[m.folder]) groups[m.folder]=[]; groups[m.folder].push(m); });
-            let html = '';
-            for(let f of Object.keys(groups)) {
-                const folderId = 'npc-group-'+Object.keys(groups).indexOf(f);
-                const headerWithIcon = Object.hasOwn(plainToFolderHtml,f)?plainToFolderHtml[f]:escapeHtml(f);
-                html += `<div class="folder-header" data-folder-id="${folderId}">${headerWithIcon} (${groups[f].length})</div>`;
-                html += `<div class="folder-content collapsed" id="${folderId}">`;
-                if(!groups[f].length)html+='<div style="padding:12px">Пока пусто. Выбери «Импорт существ из JSON» ниже.</div>';
-                groups[f].forEach(m => {
-                    html += `<div class="monster-item">
-                                <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:0.7rem;">КД ${m.ac} ❤️ ${m.hpAvg} <i class="fa-solid fa-dice-d20"></i>+${m.initBonus} | CR ${m.cr??'—'}</span></div>
-                                <button class="info-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Подробная информация"><i class="fa-thin fa-dragon fa-icon"></i> Инфо</button>
-                                <button class="add-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-ac="${m.ac}" data-hpformula="${m.hpFormula}" data-init="${m.initBonus}" data-tooltip="Добавить в бой"><i class="fa-solid fa-plus fa-icon"></i> Добавить</button>
-                             </div>`;
-                });
-                html += `</div>`;
-            }
-            container.innerHTML = html || '<div style="padding:20px">Нет существ</div>';
+        const groups=new Map();
+        const open=new Set([...container.querySelectorAll('.folder-header[aria-expanded=true]')].map(el=>el.dataset.folder));
+        const grouped=!search&&folder==='all'&&crVal==='all'&&!Object.values(extra).some(v=>v&&v!=='all');
+        if(grouped)groups.set(CreatureImport.defaults,[]);
+        for(const m of filtered){
+            const name=grouped?m.folder:'';
+            if(!groups.has(name))groups.set(name,[]);
+            groups.get(name).push(m);
         }
-        document.querySelectorAll('.folder-header').forEach(h => {
-            h.onclick = () => {
-                const targetId = h.dataset.folderId;
-                const content = document.getElementById(targetId);
-                if (content) content.classList.toggle('collapsed');
+        container.replaceChildren();
+        const pageSize=80;
+        function appendPage(target,items,offset=0){
+            let html=items.slice(offset,offset+pageSize).map((m,i)=>`<div class="monster-item" data-row="${i+offset}">
+              <div class="monster-info" data-name="${escapeHtml(m.name)}"><b>${escapeHtml(m.name)}</b><br><span style="font-size:.76rem">КД ${m.ac} · ♥ ${m.hpAvg} · Иниц. ${Number(m.initBonus)>=0?'+':''}${m.initBonus} · ПО ${m.cr??'—'}</span></div>
+              <button class="info-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Подробная информация">Инфо</button>
+              <button class="add-btn" ${monstersReady?'':'disabled'} data-name="${escapeHtml(m.name)}" data-tooltip="Добавить в бой · Shift + щелчок добавит несколько">＋ Добавить</button>
+            </div>`).join('');
+            if(!items.length)html='<div style="padding:12px">Здесь пока нет существ</div>';
+            if(offset+pageSize<items.length)html+='<button type="button" class="btn more-monsters">Показать ещё · осталось '+(items.length-offset-pageSize)+'</button>';
+            target.insertAdjacentHTML('beforeend',html);
+            target.onclick=e=>{
+                const more=e.target.closest('.more-monsters');
+                if(more){more.remove();appendPage(target,items,offset+pageSize);return;}
+                const row=e.target.closest('.monster-item');
+                if(!row||!monstersReady)return;
+                const m=items[Number(row.dataset.row)];
+                if(!e.target.closest('.add-btn'))return showMonsterDetails(m.name);
+                const full=fullMonstersMap.get(m.name.toLowerCase());
+                const add=count=>{
+                    for(let n=0;n<count;n++)addCombatant({name:m.name,ac:m.ac,hpFormula:m.hpFormula,initBonus:m.initBonus,isMonster:true,avatar:full?.image||null,speed:extractSpeedValue(full?.speed)},true);
+                    renderCombat();saveCurrentStateToSession();
+                };
+                if(!e.shiftKey)return add(1);
+                const dlg=document.createElement('dialog');
+                dlg.className='count-dialog';
+                dlg.innerHTML='<form><label>Сколько добавить в бой? <input type="number" min="1" max="50" value="4" required autofocus></label><button class="btn">Добавить</button></form>';
+                document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.onkeydown=ev=>ev.stopPropagation();
+                dlg.querySelector('form').onsubmit=ev=>{ev.preventDefault();add(dlg.querySelector('input').valueAsNumber);dlg.close()};
+                dlg.showModal();dlg.querySelector('input').select();
             };
-        });
-        document.querySelectorAll('.info-btn').forEach(btn => btn.onclick = (e) => { e.stopPropagation(); showMonsterDetails(btn.dataset.name); });
-        document.querySelectorAll('.add-btn').forEach(btn => {
-            btn.onclick = () => {
-                const full = fullMonstersMap.get(btn.dataset.name.toLowerCase());
-                addCombatant({ 
-                    name: btn.dataset.name, 
-                    ac: parseInt(btn.dataset.ac), 
-                    hpFormula: btn.dataset.hpformula, 
-                    initBonus: parseInt(btn.dataset.init), 
-                    isMonster: true,
-                    avatar: full?.image || null,
-                    speed: extractSpeedValue(full?.speed)
-                });
-            };
-        });
-        document.querySelectorAll('.monster-info').forEach(info => info.onclick = (e) => { e.stopPropagation(); showMonsterDetails(info.dataset.name); });
+        }
+        if(!groups.size)container.textContent='Нет существ';
+        for(const [folder,items] of groups){
+            const content=document.createElement('div');
+            if(grouped){
+                const header=document.createElement('button');
+                header.type='button';header.className='folder-header';header.dataset.folder=folder;
+                header.innerHTML=(Object.hasOwn(plainToFolderHtml,folder)?plainToFolderHtml[folder]:escapeHtml(folder))+' ('+items.length+')';
+                content.className='folder-content collapsed';
+                header.setAttribute('aria-expanded','false');
+                header.onclick=()=>{
+                    if(!content.childElementCount)appendPage(content,items);
+                    header.setAttribute('aria-expanded',String(!content.classList.toggle('collapsed')));
+                };
+                container.append(header);
+                if(open.has(folder))header.onclick();
+            }else appendPage(content,items);
+            container.append(content);
+        }
     }
 
     // ========== Загрузка полных данных монстров ==========
@@ -1772,7 +1773,14 @@ async function loadCustomMonstersTXT() {
         console.warn('monsters_custom.txt не загружен', e);
     }
 }
-    const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+    const uiTime=()=>globalThis.performance?.now()??Date.now();
+    let lastYield=uiTime();
+    async function yieldToUI(){
+        if(uiTime()-lastYield<12)return;
+        if(globalThis.scheduler?.yield)await scheduler.yield();
+        else await new Promise(resolve=>setTimeout(resolve,0));
+        lastYield=uiTime();
+    }
     async function loadFullMonstersJSON() {
     try {
         const [,primaryData,exportData]=await Promise.all([loadCustomMonstersTXT(),fetchJsonWithFallback(['monsters_full.json','monsters-full.json']),fetchJsonWithFallback(['monsters_full_export.json','monster-full-export.json'])]);
@@ -1843,14 +1851,30 @@ async function loadCustomMonstersTXT() {
             finalMonster.profBonus = getMonsterProfBonus(finalMonster);
             fullMonstersMap.set(targetKey, finalMonster);
         }
-        const srdData = await fetchJsonWithFallback(['bestiary-srd.json']).catch(()=>[]);
-        const structureData=await fetchJsonWithFallback(['bestiary-structure.json?v=1']).catch(()=>[]);
+        const [rawData,verifiedDefenses,facts,srdData,structureData]=await Promise.all([
+            FoundryData.load(),
+            fetchJsonWithFallback(['monster-defenses.json?v=1']).catch(()=>({})),
+            fetchJsonWithFallback(['bestiary-facts.json?v=1']).catch(()=>({})),
+            fetchJsonWithFallback(['bestiary-srd.json']).catch(()=>[]),
+            fetchJsonWithFallback(['bestiary-structure.json?v=1']).catch(()=>[])
+        ]);
+        // Same name-key precedence as previous saves. Organize only the selected version.
+        const byName=new Map(rawData.monsters.map(m=>[normalizeMonsterName(m.name),m]));
         const structureMap=new Map(structureData.map(m=>[m.name.toLowerCase(),m]));
         const srdMap = new Map((srdData || []).map(m=>[m.name.toLowerCase(),m]));
         let processedMonsters=0;
         for (const [key,entry] of fullMonstersMap) {
             if(++processedMonsters%30===0)await yieldToUI();
             const m = {...entry};
+            const raw=byName.get(key);
+            if(raw){
+                const merged=FoundryData.applyMonster(m,{...raw,...verifiedDefenses[raw.name]});
+                const srd=srdMap.get(Bestiary.srdKey(merged));
+                merged._srdVerified=!!srd&&srd.cr===Number(merged.cr)&&['str','dex','con','int','wis','cha'].every((k,i)=>merged.stats?.[k]?.score===srd.stats[i]);
+                if(/^(?:modules|worlds)\//.test(merged.image||''))merged.image=null;
+                fullMonstersMap.set(key,Bestiary.applyFacts(Bestiary.organize(merged),facts));
+                continue;
+            }
             const matched = Bestiary.enrich(m,srdMap.get(Bestiary.srdKey(m)));
             Bestiary.applyStructure(m,structureMap.get(key));
             if (!matched && !m._structureVerified && /^истинное зрение 120 фт\.?$/i.test(m.senses || '') && m.senses === exportMonstersMap.get(key)?.senses) {
@@ -1861,80 +1885,41 @@ async function loadCustomMonstersTXT() {
             if (!m.languages || m.languages === '—') m.languages = primaryMonstersMap.get(key)?.languages || '';
             fullMonstersMap.set(key,Bestiary.organize(m));
         }
-        const [rawData,verifiedDefenses]=await Promise.all([FoundryData.load(),fetch('monster-defenses.json?v=1').then(r=>{if(!r.ok)throw Error('Defense data unavailable');return r.json();})]);
-        for(const raw of rawData.monsters)Object.assign(raw,verifiedDefenses[raw.name]||{});
-        for(const raw of rawData.monsters){if(++processedMonsters%30===0)await yieldToUI();const key=normalizeMonsterName(raw.name);const previous=fullMonstersMap.get(key);if(previous)fullMonstersMap.set(key,Bestiary.organize(FoundryData.applyMonster(previous,raw)));}
         console.log(`Полная база: ${fullMonstersMap.size}`);
     } catch(e) { console.warn('Ошибка загрузки монстров', e); }
 }
 
-    // ========== Загрузка spells.json ==========
+
     async function loadNPCSpells() {
         try {
-            const response = await fetch('spells.json');
-            if (!response.ok) throw new Error('spells.json не найден');
-            const data = await response.json();
-            npcSpellsMap.clear();
-            data.forEach(entry => {
-                if (entry.npcName && entry.spellName) {
-                    const npc = entry.npcName.split('/')[0].trim().toLowerCase();
-                    if (!npcSpellsMap.has(npc)) npcSpellsMap.set(npc, new Set());
-                    npcSpellsMap.get(npc).add(entry.spellName);
-                }
-            });
-            console.log(`Загружены заклинания для ${npcSpellsMap.size} NPC`);
-        } catch(e) { console.warn('spells.json не загружен', e); }
+            const {monsters}=await FoundryData.load();
+            let pairs=monsters.filter(m=>m.spells?.length).map(m=>[m.name,m.spells]);
+            if(!pairs.length) {
+                const response=await fetch('spells.json');
+                if(!response.ok)throw Error('spells.json не найден');
+                pairs=SpellCatalogue.compactNpcs(await response.json());
+            }
+            npcSpellsMap=SpellCatalogue.npcIndex(pairs);
+        } catch(e) { console.warn('Не загружены связи NPC с заклинаниями',e); }
     }
 
-    // ========== Загрузка spells_full.json ==========
     async function loadSpells() {
         try {
-            const response = await fetch('spells_full.json');
-            if (!response.ok) throw new Error('spells_full.json не найден');
-            const data = await response.json();
-            const metadata = await fetch('spell-metadata.json?v=2').then(r=>r.ok?r.json():[]).catch(()=>[]);
-            const schoolTranslations = {
-                'abj': 'Ограждение', 'con': 'Вызов', 'div': 'Прорицание', 'enc': 'Очарование',
-                'evo': 'Воплощение', 'ill': 'Иллюзия', 'nec': 'Некромантия', 'trs': 'Преобразование'
-            };
-            allSpellsList = data.map(spell => ({
-                spellName: spell.name,
-                level: spell.level,
-                school: schoolTranslations[spell.school] || spell.school,
-                castingTime: spell.castingTime || '—',
-                range: spell.range || '—',
-                components: {
-                    verbal: spell.components?.verbal || false,
-                    somatic: spell.components?.somatic || false,
-                    material: spell.components?.material || false,
-                    materialDesc: spell.components?.materialDesc || null
-                },
-                duration: spell.duration || '—',
-                description: spell.description || '',
-                damage: spell.damage || '',
-                damageType: spell.damageType || '',
-                attackRoll: spell.attackRoll || null,
-                saveDC: spell.saveDC ? `${spell.saveDC.ability?.toUpperCase()} Сл ${spell.saveDC.dc}` : null,
-                ritual: spell.ritual || false,
-                concentration: spell.concentration || false,
-                source: spell.source?.book || spell.source?.custom || '—',
-                classes: spell.classes || [], subclasses: spell.subclasses || [], higherLevel: spell.higherLevel || ''
-            }));
-            const metadataIndex=new Map();for(const meta of metadata){const key=meta.name.toLowerCase().replace(/’/g,"'");if(!metadataIndex.has(key))metadataIndex.set(key,[]);metadataIndex.get(key).push(meta);}
-            allSpellsList.forEach(spell => {
-                const english=spell.spellName.split(/\s+\/\s+/).slice(1).join('/').trim().toLowerCase().replace(/’/g, "'");
-                const meta=(metadataIndex.get(english)||[]).find(m=>!m.source||m.source.toLowerCase()===spell.source.toLowerCase());
-                spell.classes=[];spell.subclasses=[];spell.accessKnown=!!meta?.accessKnown;
-                if(meta){spell.classes=meta.classes;spell.subclasses=meta.subclasses;if(meta.components){spell.components.verbal=meta.components.includes('V');spell.components.somatic=meta.components.includes('S');spell.components.material=meta.components.includes('M');}}
-            });
-            const [rawData,verifiedDefenses]=await Promise.all([FoundryData.load(),fetch('monster-defenses.json?v=1').then(r=>{if(!r.ok)throw Error('Defense data unavailable');return r.json();})]);
-        for(const raw of rawData.monsters)Object.assign(raw,verifiedDefenses[raw.name]||{});
-            const rawSpells=new Map(rawData.spells.map(sp=>[sp.name+'|'+(sp.source?.book||sp.source?.custom||''),sp]));
-            allSpellsList=allSpellsList.map(sp=>{const raw=rawSpells.get(sp.spellName+'|'+sp.source);return raw?FoundryData.applySpell(sp,raw):sp;});
-            console.log(`Загружено заклинаний: ${allSpellsList.length}`);
-        } catch(e) { console.warn('spells_full.json не загружен', e); }
+            const [{spells},metadata]=await Promise.all([
+                FoundryData.load(),
+                fetch('spell-metadata.json?v=2014-3').then(r=>r.ok?r.json():[]).catch(()=>[])
+            ]);
+            let rows=spells;
+            if(!rows.length) {
+                const response=await fetch('spells_full.json');
+                if(!response.ok)throw Error('spells_full.json не найден');
+                rows=await response.json();
+            }
+            allSpellsList=SpellCatalogue.build(rows,metadata,FoundryData);
+            SpellCatalogue.index(allSpellsList,FoundryData.aliases);
+            console.log('Загружено заклинаний:',allSpellsList.length);
+        } catch(e) { console.warn('Каталог заклинаний не загружен',e); }
     }
-
     // ========== Очистка текста ==========
         function cleanText(str) {
         return Bestiary.clean(str);
@@ -1999,6 +1984,7 @@ async function loadCustomMonstersTXT() {
             if (dm) {
                 const count = Number(dm[1] || 1);
                 const faces = Number(dm[2]);
+                if(!faces||count>1000||faces>1000000)return {total:0,details:["Проверьте формулу"]};
                 const rolls = Array.from({ length: count }, () => Math.floor(Math.random() * faces) + 1);
                 const sub = rolls.reduce((a, b) => a + b, 0) * sign;
                 total += sub;
@@ -2047,92 +2033,27 @@ async function loadCustomMonstersTXT() {
     }
 
     // ========== Поиск заклинания по русскому названию ==========
-    function findSpellByName(rusName) {
-        const aliases={'сопротивление':'resistance','указание':'guidance','наставление':'guidance','обнаружение яда и болезней':'detect poison and disease','приворот гуманоида':'charm person','паралич гуманоида':'hold person','полноценный образ':'major image','сила фантазма':'phantasmal force','полиглот':'tongues'};
-        const normalize=n=>String(n||'').toLowerCase().replace(/ё/g,'е').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
-        const variants=n=>String(n||'').split(/\s+\/\s+|,\s*/).map(normalize).filter(Boolean);
-        const keys=new Set(variants(rusName));
-        for(const key of [...keys]){const alias=globalThis.FoundryData?.aliases?.[key]||aliases[key];if(alias)keys.add(normalize(alias));}
-        return allSpellsList.find(s=>variants(s.spellName).some(n=>keys.has(n)));
+
+    function findSpellByName(name) {
+        return SpellCatalogue.find(allSpellsList,globalThis.FoundryData?.aliases,name);
     }
 function resolveUuid(id) {
     if (!id) return null;
     const cleanId = String(id).trim().split('.').pop();
     return uuidMap[cleanId] || uuidMap[id] || null;
 }
-function findSpellById(id) {
-    if (!id) return null;
-    const nameFromUuid = resolveUuid(id);
-    if (nameFromUuid) return findSpellByName(nameFromUuid);
-    const cleanId = String(id).trim().split('.').pop();
-    return allSpellsList.find(s => s._id === cleanId || s.id === cleanId || s._id === id || s.id === id) || null;
-}
-                   function extractSpellsFromDescription(desc) {
-    if (!desc) return [];
-    const foundSpells = new Set();
-    
-    function normalizeName(name) {
-        return name.split(/\s+\/\s+/)[0].trim().toLowerCase();
-    }
-    
-    // 1. @Compendium[...]{Название}
-    const compendiumRegex = /@Compendium\[[^\]]*?spells[^\]]*?\]\{([^}]+)\}/gi;
-    let match;
-    while ((match = compendiumRegex.exec(desc)) !== null) {
-        if (/actors|monsters|bestiary/i.test(match[0])) continue;
-        const norm = normalizeName(match[1]);
-        const spell = allSpellsList.find(s => normalizeName(s.spellName) === norm);
-        if (spell) foundSpells.add(spell.spellName);
-    }
-    
-    // 2. @UUID[...]{Название}
-    const uuidWithNameRegex = /@UUID\[[^\]]*?\]\{([^}]+)\}/gi;
-    while ((match = uuidWithNameRegex.exec(desc)) !== null) {
-        if (/actors|monsters|bestiary/i.test(match[0])) continue;
-        const norm = normalizeName(match[1]);
-        const spell = allSpellsList.find(s => normalizeName(s.spellName) === norm);
-        if (spell) foundSpells.add(spell.spellName);
-    }
-    
-    // 3. @UUID[...] без скобок — используем resolveUuid
-     const uuidIdRegex = /@UUID\[([^\]]+)\]/gi;
-    while ((match = uuidIdRegex.exec(desc)) !== null) {
-        if (/actors|monsters|bestiary/i.test(match[1])) continue;
-        const spell = findSpellById(match[1].trim());
-        if (spell) foundSpells.add(spell.spellName);
-    }
-    
-    // 4. Обычные списки
-    const listPattern = /(?:Неограниченно|(?:\d+\s*(?:\/\s*день|в\s+день)(?:\s+каждое)?)|Заговоры)\s*[:;]?\s*([^\.]+?)(?=\s*(?:\.|$|\d\/|Неограниченно|Описание|$))/gi;
-    const cleanedDesc = cleanText(desc);
-    let listMatch;
-    while ((listMatch = listPattern.exec(cleanedDesc)) !== null) {
-        const segment = listMatch[1].trim();
-        const parts = segment.split(/[\s,;]+/);
-        for (let i = 0; i < parts.length; i++) {
-            const part = parts[i];
-            if (part.length < 3) continue;
-            const norm = normalizeName(part);
-            let spell = allSpellsList.find(s => normalizeName(s.spellName) === norm);
-            if (!spell && i + 1 < parts.length) {
-                const twoWords = part + ' ' + parts[i+1];
-                const norm2 = normalizeName(twoWords);
-                spell = allSpellsList.find(s => normalizeName(s.spellName) === norm2);
-                if (spell) i++;
-            }
-            if (!spell && i + 2 < parts.length) {
-                const threeWords = part + ' ' + parts[i+1] + ' ' + parts[i+2];
-                const norm3 = normalizeName(threeWords);
-                spell = allSpellsList.find(s => normalizeName(s.spellName) === norm3);
-                if (spell) i += 2;
-            }
-            if (spell) foundSpells.add(spell.spellName);
-        }
-    }
-    
-    return Array.from(foundSpells);
-}
 
+function findSpellById(id) {
+    if(!id||!SpellCatalogue.isSpellRef(id))return null;
+    const exact=SpellCatalogue.byId(allSpellsList,globalThis.FoundryData?.aliases,id);
+    if(exact)return exact;
+    const label=resolveUuid(id);
+    return label?findSpellByName(label):null;
+}
+    function extractSpellsFromDescription(desc) {
+        return SpellCatalogue.extract(desc,{list:allSpellsList,aliases:globalThis.FoundryData?.aliases,
+            resolve:findSpellById,clean:globalThis.Bestiary?.clean||cleanText});
+    }
     // ========== Подсветка заклинаний в тексте ==========
     function findMonsterReference(id,label) {
         const target=String(label||resolveUuid(id)||'').trim().toLowerCase().replace(/ё/g,'е');
@@ -2153,7 +2074,7 @@ function findSpellById(id) {
         return '<span class="monster-reference"><button type="button" class="monster-reference-link" data-monster="'+name+'">'+Bestiary.esc(label)+'</button>'+add+'</span>';
     }
     function highlightSpellsInText(text,item={}) {
-        return Bestiary.renderText(text,{resolveUuid,findSpell:(id,name)=>findSpellById(id)||findSpellByName(name),wrapDice:wrapDiceFormulas,findMonster:findMonsterReference,monsterLink:monsterReferenceHTML,monsterAliases:monsterReferenceAliases,creatureRefs:item.creatureRefs||[]});
+        return Bestiary.renderText(text,{resolveUuid,findSpell:(id,name)=>SpellCatalogue.isSpellRef(id)&&(findSpellById(id)||findSpellByName(name)),wrapDice:wrapDiceFormulas,findMonster:findMonsterReference,monsterLink:monsterReferenceHTML,monsterAliases:monsterReferenceAliases,creatureRefs:item.creatureRefs||[]});
     }
     document.addEventListener('click',e=>{
         const add=e.target.closest('.monster-reference-add');
@@ -2165,11 +2086,12 @@ function findSpellById(id) {
     });
 
         // ========== Детали монстра ==========
-    const monsterHistory=[];let activeMonsterName=null;
+    const monsterHistory=[];let activeMonsterName=null,activeMonsterCombatId=null;
     function showMonsterDetails(monsterName, back=false, combatId=null) {
         const dialog=document.getElementById('detailModal');
-        if(!back && dialog.style.display==='flex' && activeMonsterName && activeMonsterName!==monsterName)monsterHistory.push({name:activeMonsterName,scroll:dialog.querySelector('.modal-content')?.scrollTop||0});
-        activeMonsterName=monsterName;
+        if(!back && dialog.style.display==='flex' && activeMonsterName && activeMonsterName!==monsterName)monsterHistory.push({name:activeMonsterName,combatId:activeMonsterCombatId,scroll:dialog.querySelector('.modal-content')?.scrollTop||0});
+        activeMonsterName=monsterName;activeMonsterCombatId=combatId;
+        if(!back)dialog.querySelector('.modal-content').scrollTop=0;
         document.getElementById('detailSpellcastingSection').append(document.getElementById('spellsContainer'));dialog.querySelector('.tracker-feats')?.remove();
         const featTarget=combatants.find(c=>c.isMonster&&c.id===combatId);
         const sourceFull = fullMonstersMap.get(monsterName.toLowerCase());
@@ -2179,7 +2101,7 @@ function findSpellById(id) {
         const img = document.getElementById('detailImage');
         if (full.image) {
             img.src = full.image; // предполагается, что путь уже полный (или с images/)
-            img.onerror = function() { this.src = full.image; };
+            img.onerror = function() { this.onerror=null;this.style.display='none'; };
             img.style.display = 'block';
         } else {
             img.style.display = 'none';
@@ -2187,11 +2109,24 @@ function findSpellById(id) {
         document.getElementById('editMonsterBtn').onclick=()=>openCustomMonsterBuilder(full);
         const hagBtn=document.getElementById('hagCovenInfoBtn');hagBtn.hidden=!HagCoven.isHag({isMonster:true,name:full.name});hagBtn.onclick=()=>showCovenEditor(combatants.find(c=>c.isMonster&&c.name===full.name)||null);
         const deleteBtn=document.getElementById('deleteCustomMonsterBtn');deleteBtn.hidden=!full._customMonster;deleteBtn.onclick=()=>{const saved=JSON.parse(localStorage.getItem('dnd_custom_monsters_v1')||'[]').filter(m=>m.name!==full.name);localStorage.setItem('dnd_custom_monsters_v1',JSON.stringify(saved));fullMonstersMap.delete(full.name.toLowerCase());monstersLibrary=monstersLibrary.filter(m=>m.name!==full.name);document.getElementById('detailModal').style.display='none';initFilters();renderBestiary();};
-         document.getElementById('detailAC').innerText = full.ac ?? '?';
+        const source = typeof full.source==='string'?full.source:full.source?.book;
+        const sourceInfo = document.getElementById('detailSource');
+        sourceInfo.textContent=[source, full.source?.page?'стр. '+full.source.page:'', full.source?.rules, full._multipleVersions?'В базе есть одноимённые версии. Показана выбранная при загрузке.':'',full._sourceWarning].filter(Boolean).join(' · ');
+        sourceInfo.hidden=!sourceInfo.textContent;
+        const hint=(target,text)=>{
+            if(text){target.dataset.tooltip=text;target.tabIndex=0;}
+            else{delete target.dataset.tooltip;target.removeAttribute('tabindex');}
+        };
+        document.getElementById('detailAC').textContent = full.ac || '?';
         document.getElementById('detailSpeed').innerHTML = Bestiary.chips(full.speed);
-        document.getElementById('detailHP').innerText = full.hp ?? '?';
-        document.getElementById('detailCR').innerText = full.cr ?? '?';
-        document.getElementById('detailType').innerText = normalizeMonsterInlineText(full.type) || '?';
+        const hp=Bestiary.parseHP(full.hpFormula);
+        document.getElementById('detailHP').textContent = (full.hpAvg||full.hp||'?') + (hp?.formula.includes('d')?' ('+hp.formula+')':'');
+        document.getElementById('detailCR').textContent = full.cr ?? '?';
+        document.getElementById('detailType').textContent = [normalizeMonsterInlineText(full.type),full.subtype].filter(Boolean).join(' · ') || '?';
+        hint(document.getElementById('detailAC').parentElement,full.acOrigin?'Базовый КД '+full.ac+' · '+full.acOrigin:'');
+        hint(document.getElementById('detailSpeed').parentElement,full.speed);
+        hint(document.getElementById('detailCR').parentElement,full.alternateCR);
+        hint(document.getElementById('detailHP').parentElement,hp?'Среднее по формуле '+hp.formula+' — '+hp.average:'');
         document.getElementById('detailSizeAlign').innerText = `${translateSize(full.size)} / ${translateAlignment(full.alignment)}`;
         document.getElementById('detailSenses').innerHTML = Bestiary.chips(full.senses) + (full._sensesUnverified ? '<small class="bestiary-data-note">Особые чувства отсутствуют в надёжном источнике</small>' : '');
         document.getElementById('detailLanguages').innerText = normalizeMonsterListField(full.languages, 'languages') || '—';
@@ -2200,14 +2135,18 @@ function findSpellById(id) {
         const profBonus = getMonsterProfBonus(full);
         document.getElementById('detailProfBonus').innerText = Number.isFinite(profBonus) ? `+${profBonus}` : '—';
         document.getElementById('detailXP').innerText = full.xp ?? '—';
-        if (full.stats) {
-            const s = full.stats;
-            const labels = { str:'СИЛ', dex:'ЛОВ', con:'ТЕЛ', int:'ИНТ', wis:'МДР', cha:'ХАР' };
-            document.getElementById('detailStats').innerHTML = ['str','dex','con','int','wis','cha'].map(key => {
-                const score = s[key]?.score ?? 10;
-                const mod = s[key]?.mod ?? Math.floor((score - 10) / 2);
-                return `<div class="monster-stat-cell"><span class="lbl">${labels[key]}</span><span class="val">${score} (${mod >= 0 ? '+' : ''}${mod})</span></div>`;
-            }).join('');
+        const detailStats=document.getElementById('detailStats');
+        const detailAbilities=featTarget?.stats?{...full,stats:featTarget.stats}:full;
+        detailStats.replaceChildren();
+        for(const [key,label] of Object.entries({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'})){
+            const score=detailAbilities.stats?.[key]?.score;
+            const mod=Number.isFinite(score)?Math.floor((score-10)/2):null;
+            const cell=document.createElement('div');
+            cell.className='monster-stat-cell';
+            cell.innerHTML='<span class="lbl">'+label+'</span><span class="val"></span>';
+            cell.lastElementChild.textContent=mod===null?'—':score+' ('+(mod>=0?'+':'')+mod+')';
+            hint(cell,Bestiary.abilityHint(detailAbilities,key));
+            detailStats.append(cell);
         }
         document.getElementById('detailVulner').innerText = translateList(extractString(full.damage_vulnerabilities), 'damage') || '—';
         document.getElementById('detailResist').innerText = translateList(extractString(StrahdCampaign.defenses(featTarget,full).damage_resistances), 'damage') || '—';
@@ -2230,97 +2169,58 @@ function findSpellById(id) {
             if (!container) return;
             container.style.display = visible ? '' : 'none';
             if (container.parentElement?.classList.contains('bestiary-section')) container.parentElement.style.display = visible ? '' : 'none';
-            const title = container.previousElementSibling;
+            const title = container.closest('.bestiary-section')?.querySelector('h3')||container.previousElementSibling;
             if (title) title.style.display = visible ? '' : 'none';
         }
 
-        function renderList(containerId, items) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = '';
-            const filteredItems = dedupeRenderableItems(getRenderableItems(items));
-            if (filteredItems.length) {
-                filteredItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<div class="bestiary-entry-title">${/^легендарные действия$/i.test(item.name) ? '' : Bestiary.esc(cleanText(item.name))}${item.cost ? `<span class="bestiary-cost">${item.cost} ${item.cost===1?'действие':'действия'}</span>` : ''}</div><div class="bestiary-entry-body">${(/заклинания|колдовство/i.test(item.name) ? renderSpellcasting(item._displayDescription ?? item.description) : highlightSpellsInText(item._displayDescription ?? item.description,item))}</div>`;
-                    container.appendChild(li);
-                });
-                toggleSectionByList(container, true);
-            } else {
-                toggleSectionByList(container, false);
-            }
+        for(const id of ['detailVulner','detailResist','detailImmun','detailCondImmun','detailSenses']){
+            const field=document.getElementById(id);
+            hint(field,id==='detailSenses'?full.senses:field.textContent==='—'?'':field.textContent);
         }
-        
-        renderList('detailActions', full.actions);
-        renderList('detailFeatures', full.features);
-        renderList('detailRegionalEffects', full.regional_effects);
-        
-        // Легендарные действия
-        const legendaryContainer = document.getElementById('detailLegendary');
-        if (legendaryContainer) {
-            legendaryContainer.innerHTML = '';
-            const legendaryItems = dedupeRenderableItems(getRenderableItems(full.legendary_actions));
-            if (legendaryItems.length) {
-                legendaryItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<div class="bestiary-entry-title">${/^легендарные действия$/i.test(item.name) ? '' : Bestiary.esc(cleanText(item.name))}${item.cost ? `<span class="bestiary-cost">${item.cost} ${item.cost===1?'действие':'действия'}</span>` : ''}</div><div class="bestiary-entry-body">${(/заклинания|колдовство/i.test(item.name) ? renderSpellcasting(item._displayDescription ?? item.description) : highlightSpellsInText(item._displayDescription ?? item.description,item))}</div>`;
-                    legendaryContainer.appendChild(li);
-                });
-                toggleSectionByList(legendaryContainer, true);
-            } else {
-                toggleSectionByList(legendaryContainer, false);
+        function renderList(containerId, items, intro) {
+            const container=document.getElementById(containerId);
+            const section=container.closest('section');
+            section.querySelector('.bestiary-intro')?.remove();
+            container.replaceChildren();
+            const rows=dedupeRenderableItems(getRenderableItems(items));
+            if(intro)rows.unshift(intro);
+            for(const item of rows){
+                const description=item._displayDescription??item.description;
+                if(item.intro||/^(?:легендарные|мифические) действия$/i.test(item.name)){
+                    const note=document.createElement('p');
+                    note.className='bestiary-intro';
+                    note.innerHTML=highlightSpellsInText(description,item);
+                    container.before(note);
+                    continue;
+                }
+                const li=document.createElement('li'),title=document.createElement('div'),body=document.createElement('div');
+                title.className='bestiary-entry-title';
+                title.textContent=cleanText(item.name);
+                if(item.cost>0){
+                    const cost=document.createElement('span');
+                    cost.className='bestiary-cost';
+                    cost.textContent=item.cost+' '+(item.cost===1?'действие':item.cost<5?'действия':'действий');
+                    hint(cost,'Расход из запаса легендарных действий'+(full.legendaryCount?' ('+full.legendaryCount+')':'')+'. Обычно запас восстанавливается в начале хода существа. Учитывайте условия раздела.');
+                    title.append(cost);
+                }
+                EncounterTools.controls({title,item,actor:featTarget,section:containerId,log:addLog,refresh:refreshSpellEffects});
+                body.className='bestiary-entry-body';
+                body.innerHTML=/заклинания|колдовство/i.test(item.name)?renderSpellcasting(description):highlightSpellsInText(description,item);
+                EncounterTools.annotate(body,full,conditionHints);
+                li.append(title,body);
+                container.append(li);
             }
+            toggleSectionByList(container,rows.length>0);
         }
-        
-        // Бонусные действия
-        const bonusContainer = document.getElementById('detailBonusActions');
-        if (bonusContainer) {
-            bonusContainer.innerHTML = '';
-            const bonusItems = dedupeRenderableItems(getRenderableItems(full.bonus_actions));
-            if (bonusItems.length) {
-                bonusItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<div class="bestiary-entry-title">${/^легендарные действия$/i.test(item.name) ? '' : Bestiary.esc(cleanText(item.name))}${item.cost ? `<span class="bestiary-cost">${item.cost} ${item.cost===1?'действие':'действия'}</span>` : ''}</div><div class="bestiary-entry-body">${(/заклинания|колдовство/i.test(item.name) ? renderSpellcasting(item._displayDescription ?? item.description) : highlightSpellsInText(item._displayDescription ?? item.description,item))}</div>`;
-                    bonusContainer.appendChild(li);
-                });
-                toggleSectionByList(bonusContainer, true);
-            } else {
-                toggleSectionByList(bonusContainer, false);
-            }
-        }
-        
-        // Реакции
-        const reactionsContainer = document.getElementById('detailReactions');
-        if (reactionsContainer) {
-            reactionsContainer.innerHTML = '';
-            const reactionItems = dedupeRenderableItems(getRenderableItems(full.reactions));
-            if (reactionItems.length) {
-                reactionItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<div class="bestiary-entry-title">${/^легендарные действия$/i.test(item.name) ? '' : Bestiary.esc(cleanText(item.name))}${item.cost ? `<span class="bestiary-cost">${item.cost} ${item.cost===1?'действие':'действия'}</span>` : ''}</div><div class="bestiary-entry-body">${(/заклинания|колдовство/i.test(item.name) ? renderSpellcasting(item._displayDescription ?? item.description) : highlightSpellsInText(item._displayDescription ?? item.description,item))}</div>`;
-                    reactionsContainer.appendChild(li);
-                });
-                toggleSectionByList(reactionsContainer, true);
-            } else {
-                toggleSectionByList(reactionsContainer, false);
-            }
-        }
-        // Действия логова
-        const lairContainer = document.getElementById('detailLairActions');
-        if (lairContainer) {
-            lairContainer.innerHTML = '';
-            const lairItems = dedupeRenderableItems(getRenderableItems(full.lair_actions));
-            if (lairItems.length) {
-                lairItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<div class="bestiary-entry-title">${/^легендарные действия$/i.test(item.name) ? '' : Bestiary.esc(cleanText(item.name))}${item.cost ? `<span class="bestiary-cost">${item.cost} ${item.cost===1?'действие':'действия'}</span>` : ''}</div><div class="bestiary-entry-body">${(/заклинания|колдовство/i.test(item.name) ? renderSpellcasting(item._displayDescription ?? item.description) : highlightSpellsInText(item._displayDescription ?? item.description,item))}</div>`;
-                    lairContainer.appendChild(li);
-                });
-                toggleSectionByList(lairContainer, true);
-            } else {
-                toggleSectionByList(lairContainer, false);
-            }
-        }
-        
+        renderList('detailFeatures',full.features);
+        renderList('detailActions',full.actions);
+        renderList('detailBonusActions',full.bonus_actions);
+        renderList('detailReactions',full.reactions,full.reactionIntro);
+        renderList('detailLegendary',full.legendary_actions);
+        renderList('detailMythic',full.mythic_actions);
+        renderList('detailLairActions',full.lair_actions);
+        renderList('detailRegionalEffects',full.regional_effects);
+
         // Описание (сворачиваемое)
         const descDiv = document.getElementById('detailDescription');
         const descText = full.description ? highlightSpellsInText(full.description) : '—';
@@ -2345,13 +2245,14 @@ function findSpellById(id) {
         const spellsContainer = document.getElementById('spellsContainer');
         const slots = {...parseSpellSlots(full.description || ''),...full.spellSlots};
         const casterEntries = ['features','actions','bonus_actions','reactions','legendary_actions'].flatMap(key=>full[key]||[]);
-        const npcKeyForCaster = monsterName.toLowerCase().split('/')[0].trim();
-        const isCaster = Object.keys(slots).length > 0 || (full.spells||[]).length > 0 || (npcSpellsMap.get(npcKeyForCaster)?.size||0)>0 || casterEntries.some(f=>/^(?:заклинания(?:\s|$|\()|spellcasting|врожд[её]нное колдовство|использование заклинаний)/i.test(f.name||''));
+        const npcKeyForCaster = monsterName.toLowerCase().trim();
+        const npcSpellNames = npcSpellsMap.get(npcKeyForCaster) || npcSpellsMap.get(SpellCatalogue.split(npcKeyForCaster)[0]);
+        const isCaster = Object.keys(slots).length > 0 || (full.spells||[]).length > 0 || (npcSpellNames?.size||0)>0 || casterEntries.some(f=>/^(?:заклинания(?:\s|$|\()|spellcasting|врожд[её]нное колдовство|использование заклинаний)/i.test(f.name||''));
         if (!isCaster) {
             spellsContainer.innerHTML = '<div style="padding:12px;"><i class="fa-solid fa-scroll"></i> В источнике не указан список заклинаний.</div>';
         } else {
-            const npcKey = monsterName.toLowerCase().split('/')[0].trim();
-            const spellNameSet = new Set(npcSpellsMap.get(npcKey) || []);
+            // Explicit spells take priority over legacy links that may combine NPC editions.
+            const spellNameSet = new Set(full.spells?.length ? [] : npcSpellNames || []);
             if (full.features) {
                 full.features.forEach(f => {
                     extractSpellsFromDescription(f._sourceDescription ?? f.description).forEach(name => spellNameSet.add(name));
@@ -2413,6 +2314,7 @@ function findSpellById(id) {
                             const item = document.createElement('div'); item.className = `spell-item spell-school-${spell.school}`;
                             const displayName = spell.spellName.split(/\s+\/\s+/)[0].trim();
                             item.innerHTML = `<span class="spell-name">${cleanText(displayName)}</span><span class="spell-level">${spell.level===0?'Заговор':spell.level+' ур'}</span>`;
+                            bindSpellHint(item,spell);
                             item.onclick = (e) => { e.stopPropagation(); showSpellDetail(spell); };
                             spellsContainer.appendChild(item);
                         });
@@ -2421,11 +2323,12 @@ function findSpellById(id) {
             }
         }
         
-        document.querySelectorAll('.spell-link').forEach(link => {
+        dialog.querySelectorAll('.spell-link').forEach(link => {
+            bindSpellHint(link);
             link.onclick = (e) => {
                 e.stopPropagation();
                 const spellName = link.getAttribute('data-spell');
-                const found = allSpellsList.find(s => s.spellName === spellName);
+                const found = findSpellById(link.dataset.spellId)||findSpellByName(spellName);
                 if (found) showSpellDetail(found);
             };
         });
@@ -2437,7 +2340,6 @@ function findSpellById(id) {
             if(FeatRules.total(featTarget,'speed'))document.getElementById('detailSpeed').insertAdjacentHTML('beforeend',' <small>(ходьба с чертами: '+featTarget.speed+' фт)</small>');
             const featSaves=Object.entries({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}).filter(([key])=>FeatRules.saveProficient(featTarget,key)).map(([key,label])=>label+' '+((featTarget.stats?.[key]?.mod||0)+getMonsterProfBonus(full)));if(featSaves.length)document.getElementById('detailSaves').insertAdjacentHTML('beforeend',' <small> · от черт: '+escapeHtml(featSaves.join(', '))+'</small>');
             document.getElementById('detailHP').textContent=featTarget.currentHp+' / '+featTarget.maxHp;
-            document.getElementById('detailStats').innerHTML=Object.entries({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}).map(([key,label])=>{const score=featTarget.stats?.[key]?.score??10;const mod=Math.floor((score-10)/2);return '<div class="monster-stat-cell"><span class="lbl">'+label+'</span><span class="val">'+score+' ('+(mod>=0?'+':'')+mod+')</span></div>';}).join('');
         }
         if(full.spellGroups?.length)spellsContainer.innerHTML='';
         StrahdSupplements.resources(full,featTarget,spellsContainer,()=>{renderCombat();saveCurrentStateToSession();},findSpellByName,showSpellDetail);
@@ -2452,7 +2354,11 @@ function findSpellById(id) {
         // Parse source structure, but never insert source attributes or arbitrary HTML.
         const doc=new DOMParser().parseFromString(String(raw||''),'text/html');
         const inline=node=>{
-            if(node.nodeType===3)return highlightSpellsInText(node.textContent);
+            if(node.nodeType===3){
+                const text=node.textContent;
+                // Preserve whitespace around inline strong/em elements.
+                return (/^\s/.test(text)?' ':'')+highlightSpellsInText(text)+(/\S\s+$/.test(text)?' ':'');
+            }
             if(node.nodeType!==1)return '';
             const tag=node.tagName.toLowerCase();
             if(['script','style','iframe','object','svg'].includes(tag)||node.id==='gtx-trans')return '';
@@ -2485,38 +2391,53 @@ function findSpellById(id) {
             if(['ul','ol'].includes(tag))return '<'+tag+'>'+Array.from(node.children).map(n=>'<li>'+inline(n)+'</li>').join('')+'</'+tag+'>';
             if(/^h[1-6]$/.test(tag))return '<h4>'+inline(node)+'</h4>';
             if(tag==='p')return '<p>'+inline(node)+'</p>';
-            if(['div','section','article','body'].includes(tag))return Array.from(node.childNodes).map(block).join('');
+            if(['div','section','article','body'].includes(tag)){
+                if(tag!=='body'&&!node.querySelector('p,div,section,article,ul,ol,table,h1,h2,h3,h4,h5,h6'))return '<p>'+inline(node)+'</p>';
+                return Array.from(node.childNodes).map(block).join('');
+            }
             return '<p>'+inline(node)+'</p>';
         };
         return block(doc.body);
     }
+
     function spellParameter(value) {
         const raw=String(value||'').trim();
-        const labels={inst:'Мгновенно',instantaneous:'Мгновенно',touch:'Касание',self:'На себя',spec:'Особая — см. описание',special:'Особая — см. описание',any:'Неограниченная',unlimited:'Неограниченная',perm:'Постоянно',dstr:'До уничтожения',disp:'До рассеивания','null special':'Особое — см. описание'};
-        if(labels[raw.toLowerCase()])return labels[raw.toLowerCase()];
-        return Bestiary.esc(Bestiary.clean(raw)).replace(/\bminute(s)?\b/gi,'мин.').replace(/\bhour(s)?\b/gi,'ч.').replace(/\bround(s)?\b/gi,'раунд.').replace(/\bday(s)?\b/gi,'дн.').replace(/\byear(s)?\b/gi,'г.').replace(/\bmi\b/gi,'миль').replace(/\bft\b/gi,'футов');
+        const labels={inst:'Мгновенно',instantaneous:'Мгновенно',touch:'Касание',self:'На себя',spec:'Особая — см. описание',special:'Особая — см. описание',any:'Неограниченная',unlimited:'Неограниченная',sight:'В пределах видимости',perm:'Постоянно',permanent:'Постоянно',dstr:'До уничтожения',disp:'До рассеивания','null special':'Особое — см. описание'};
+        const localized=raw.replace(/^(?:(\d+)\s+)?([a-z]+)$/i,(full,n,unit)=>{
+            const label=labels[unit.toLowerCase()];
+            if(!label)return full;
+            return !n||n==='0'||unit==='inst'?label:label+' ('+n+', см. описание)';
+        });
+        return Bestiary.esc(Bestiary.clean(localized)).replace(/\bminutes?\b/gi,'мин.').replace(/\bhours?\b/gi,'ч.').replace(/\brounds?\b/gi,'раунд').replace(/\bdays?\b/gi,'дн.').replace(/\byears?\b/gi,'г.').replace(/\bmi\b/gi,'мили').replace(/\bft\b/gi,'фт.');
     }
     function renderSpellcasting(raw) {
-        let text=Bestiary.clean(String(raw||'').replace(/@(?:UUID|Compendium)\[[^\]]+\]\{([^}]+)\}|@ActorEmbeddedItem\[[^\]]+\]\[[^\]]+\]\{([^}]+)\}/gi,(_,a,b)=>' '+(a||b)+' '),true).replace(/[\u2010-\u2015\u2212]/g,'-');
-        let note='';const noteMatch=text.match(/\*\s*Заклинани[ея][^.]+(?:\.|$)/i);
-        if(noteMatch){note=noteMatch[0].replace(/^\*\s*/, '');text=text.slice(0,noteMatch.index);}
-        const marker=/(?:Неограниченно|\d+\s*(?:\/\s*день|в\s+день)(?:\s+каждое)?|Фокусы|Заговоры|\d+(?:[-–]?(?:й|ый|ой))?\s+(?:круг|уровень))(?:\s*\([^)]*\))?\s*:/gi;
-        const marks=[...text.matchAll(marker)];
-        if(!marks.length)return highlightSpellsInText(raw);
-        let html='<p>'+highlightSpellsInText(text.slice(0,marks[0].index))+'</p><div class="spellcasting-rows">';
-        const aliases=[...Object.keys(FoundryData.aliases||{}),'Сопротивление','Указание','Наставление','Обнаружение яда и болезней','Приворот гуманоида','Паралич гуманоида','Полноценный образ','Сила фантазма','Полиглот'];
-        const known=[...allSpellsList.map(spell=>({spell,name:spell.spellName.split(/\s+\/\s+/)[0].trim()})),...aliases.map(name=>({name,spell:findSpellByName(name)})).filter(x=>x.spell)].sort((a,b)=>b.name.length-a.name.length);
-        marks.forEach((m,i)=>{
-            let remaining=text.slice(m.index+m[0].length,marks[i+1]?.index??text.length).trim(),parts=[];
-            while(remaining){
-                remaining=remaining.replace(/^[\s,;:.]+/,'');if(!remaining)break;
-                const hit=known.find(x=>remaining.toLowerCase().startsWith(x.name.toLowerCase()) && (!/[а-яёa-z]/i.test(remaining[x.name.length]||'') || known.some(next=>remaining.slice(x.name.length).toLowerCase().startsWith(next.name.toLowerCase()))));
-                if(hit){const marked=/^\s*\*/.test(remaining.slice(hit.name.length));parts.push('<span data-level="'+hit.spell.level+'" class="spell-link" data-spell="'+Bestiary.esc(hit.spell.spellName)+'">'+Bestiary.esc(hit.spell.spellName.split(/\s+\/\s+/)[0].trim())+(marked?'<sup class="spell-footnote-mark">*</sup>':'')+'</span>');remaining=remaining.slice(hit.name.length).replace(/^\s*\*/, '');const qualifier=remaining.match(/^\s*\([^)]*\)/);if(qualifier){parts[parts.length-1]+=Bestiary.esc(qualifier[0]);remaining=remaining.slice(qualifier[0].length);}}
-                else {const word=remaining.match(/^\S+/)[0];parts.push(Bestiary.esc(word));remaining=remaining.slice(word.length);}
-            }
-            if(parts.every(p=>p.startsWith('<span data-level=')))parts.sort((a,b)=>Number(a.match(/data-level="(\d+)/)[1])-Number(b.match(/data-level="(\d+)/)[1]));
-            html+='<div class="spellcasting-row"><strong>'+Bestiary.esc(m[0].replace(/:$/,'').replace(/(\d+)\s*в\s+день/i,'$1/день').replace(/круг/gi,'уровень').replace(/Фокусы/i,'Заговоры'))+'</strong><div>'+parts.join(' ')+'</div></div>';
-        });return html+'</div>'+(note?'<p class="spellcasting-note"><strong>*</strong> '+Bestiary.esc(note.replace(/1 круга/i,'1-го уровня'))+'</p>':'');
+        const data=SpellCatalogue.parse(raw,{list:allSpellsList,aliases:globalThis.FoundryData?.aliases,
+            clean:Bestiary.clean,resolve:typeof findSpellById==='function'?findSpellById:null});
+        if(!data.rows.length)return highlightSpellsInText(raw);
+        const renderPart=({text,spell,label,star,qualifier})=>{
+            if(!spell)return Bestiary.esc(text);
+            const name=SpellCatalogue.split(spell.spellName)[0];
+            const display=label && /элементаля (воды|воздуха)|(?:земляного|огненного) элементаля|или вина/i.test(label)?label.replace(/\*$/,''):name;
+            return '<span data-level="'+spell.level+'" class="spell-link" data-spell="'+Bestiary.esc(spell.spellName)+'" data-spell-id="'+Bestiary.esc(spell.uuid||'')+'">'+
+                Bestiary.esc(display)+(star?'<sup class="spell-footnote-mark">*</sup>':'')+'</span>'+
+                (qualifier?' '+Bestiary.esc(qualifier):'');
+        };
+        return (data.heading?'<p>'+highlightSpellsInText(data.heading)+'</p>':'')+'<div class="spellcasting-rows">'+
+            data.rows.map(row=>'<div class="spellcasting-row"><strong>'+Bestiary.esc(row.heading)+'</strong><div>'+
+            row.parts.map(renderPart).join(' ')+'</div></div>').join('')+'</div>'+
+            (data.note?'<p class="spellcasting-note"><strong>*</strong> '+Bestiary.esc(data.note)+'</p>':'');
+    }
+    function bindSpellHint(link,spell) {
+        spell=spell||findSpellById(link.dataset.spellId)||findSpellByName(link.dataset.spell);
+        if(!spell)return;
+        link.tabIndex=0;
+        link.setAttribute('role','button');
+        const details=[spell.level?spell.level+' круг':'Заговор',spellParameter(spell.castingTime),spellParameter(spell.range),
+            spell.concentration?'Концентрация до '+spellParameter(spell.duration):spellParameter(spell.duration),
+            spell.saveAbilities?.length?'Спасбросок '+spell.saveAbilities.join(' / '):'',spell.area].filter(Boolean).join(' · ');
+        const text=Bestiary.clean(spell.description);
+        link.dataset.tooltip=details+' — '+(text.length>280?text.slice(0,279).replace(/\s+\S*$/,'')+'…':text);
+        link.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();link.click();}};
     }
     function refreshSpellEffects(){renderCombat();saveCurrentStateToSession();if(document.getElementById('heroDetailModal').style.display==='flex'){const hero=combatants.find(c=>c.id===activeHeroDetailsId);if(hero)showHeroDetails(hero);}}
     function findCovenSpell(en){return allSpellsList.filter(s=>s.spellName.split(/\s+\/\s+/).some(n=>n.trim().toLowerCase()===en)).sort((a,b)=>Number(/альт|2024/i.test(a.spellName))-Number(/альт|2024/i.test(b.spellName)))[0]||findSpellByName(en);}
@@ -2525,7 +2446,7 @@ function findSpellById(id) {
         const dialog=document.createElement('div');dialog.id='covenEditor';dialog.className='modal';dialog.style.display='flex';dialog.style.zIndex='1400';
         const current=anchor?HagCoven.members(combatants,anchor):[],hags=combatants.filter(HagCoven.isHag);
         dialog.innerHTML=`<div class="modal-content" style="max-width:580px"><button class="close-modal" aria-label="Закрыть шабаш">×</button><h2>✦ Шабаш карг</h2><p>Выберите трёх карг в инициативе. Для общей магии все трое должны находиться в пределах 30 футов друг от друга. Расстояние подтверждает мастер; при 0 ХП или удалении участницы доступ к общим ячейкам прекращается.</p><form id="covenForm"><div style="display:grid;gap:8px">${hags.map(c=>`<label><input type="checkbox" name="member" value="${c.id}" ${current.includes(c)?'checked':''} ${c.covenGroup&&!current.includes(c)?'disabled':''}> ${escapeHtml(CombatLabels.label(c))}</label>`).join('')||'Сначала добавьте карг из бестиария.'}</div><label style="display:block;margin:12px 0"><input type="checkbox" name="enabled" ${!current.length||anchor?.covenActive?'checked':''}> Все трое в пределах 30 футов · общая магия активна</label><button class="btn">Сохранить шабаш</button>${current.length?'<button type="button" class="btn" id="dissolveCoven">Расформировать</button><button type="button" class="btn" id="restoreCoven">Восстановить общие ячейки</button>':''}<p id="covenStatus" role="status"></p></form><h3>Общие заклинания · D&D 2014</h3><p>Интеллект · СЛ 12 + модификатор ИНТ · атака +4 + модификатор ИНТ. Ячейки общие, не отдельные для каждой карги.</p>${Array.from({length:6},(_,i)=>`<div class="spellcasting-row"><strong>${i+1} уровень · ${[4,3,3,3,2,1][i]} ячеек</strong><div>${HagCoven.spells.filter(x=>x[2]===i+1).map(([en,ru])=>`<button type="button" class="btn" data-coven-spell="${en}" style="font-size:12px;margin:3px">${escapeHtml(findCovenSpell(en)?.spellName.split(/\s+\/\s+/)[0]||ru)}</button>`).join('')}</div></div>`).join('')}</div>`;
-        document.body.append(dialog);openedWindows.push(dialog);dialog.querySelector('.close-modal').onclick=()=>dialog.remove();dialog.onclick=e=>{if(e.target===dialog)dialog.remove();};
+        document.body.append(dialog);openedWindows.push(dialog);const cleanup=new MutationObserver(()=>{if(!dialog.isConnected){cleanup.disconnect();const i=openedWindows.indexOf(dialog);if(i>=0)openedWindows.splice(i,1);}});cleanup.observe(document.body,{childList:true});dialog.querySelector('.close-modal').onclick=()=>dialog.remove();dialog.onclick=e=>{if(e.target===dialog)dialog.remove();};
         dialog.querySelector('form').onsubmit=e=>{e.preventDefault();try{HagCoven.configure(combatants,[...dialog.querySelectorAll('[name="member"]:checked')].map(x=>x.value),dialog.querySelector('[name="enabled"]').checked);renderCombat();saveCurrentStateToSession();dialog.remove();}catch(error){dialog.querySelector('#covenStatus').textContent=error.message;}};
         dialog.querySelector('#dissolveCoven')?.addEventListener('click',()=>{HagCoven.dissolve(combatants,anchor);renderCombat();saveCurrentStateToSession();dialog.remove();});
         dialog.querySelector('#restoreCoven')?.addEventListener('click',()=>{for(const slot of Object.values(anchor.covenSlots||{}))slot.used=0;renderCombat();saveCurrentStateToSession();dialog.querySelector('#covenStatus').textContent='Общие ячейки восстановлены';});
@@ -2533,17 +2454,83 @@ function findSpellById(id) {
     }
     function spellCastControls(spell){
         if(!combatants.length)return '<div class="spellcasting-note">Добавьте участника в инициативу, чтобы применить заклинание.</div>';
-        const current=combatants[currentTurnIndex]||combatants[0];
+        const fromCard=document.getElementById('detailModal').style.display==='flex'&&combatants.find(c=>c.id===activeMonsterCombatId);
+        const current=fromCard||combatants[currentTurnIndex]||combatants[0];
         const options=combatants.map(c=>'<option value="'+c.id+'" '+(c.id===current.id?'selected':'')+'>'+Bestiary.esc(CombatLabels.label(c))+'</option>').join('');
-        return `<form id="spellCastForm" class="spell-cast-panel"><h3>Применение <span>${spell.level===0?'Заговор':spell.level+' круг'}</span></h3><div class="spell-cast-fields"><label>Кто колдует<select name="caster">${options}</select></label><label>Цель эффекта<select name="target">${options}</select></label><label>Ячейка<select name="slot"></select></label></div>${SpellEffects.isMageArmor(spell)?'<label class="spell-cast-check"><input type="checkbox" name="unarmored"> Без доспеха · КД 13 + ЛОВ</label>':''}<p>${spell.concentration?'Новая концентрация завершит предыдущую и снимет её отмеченный эффект.':'Эффект можно завершить кнопкой × на карточке.'}</p><div class="spell-cast-footer"><button type="submit">Применить</button><span id="spellCastStatus" role="status"></span></div></form>`;
+        const fireball=SpellEffects.kindOf(spell)==='fireball';
+        const extra=combatants.map(c=>'<label><input type="checkbox" name="extra" value="'+c.id+'"> '+Bestiary.esc(CombatLabels.label(c))+'</label>').join('');
+        return `<form id="spellCastForm" class="spell-cast-panel">
+            <h3>Применение <span>${spell.level===0?'Заговор':spell.level+' круг'}</span></h3>
+            <div class="spell-cast-fields">
+                <label>Кто колдует<select name="caster">${options}</select></label>
+                <label ${fireball?'hidden':''}>Цель эффекта<select name="target">${options}</select></label>
+                <label>Ячейка<select name="slot"></select></label>
+            </div>
+            <details class="cast-extra" hidden><summary>Другие цели</summary><div>${extra}</div></details>
+            ${SpellEffects.isMageArmor(spell)?'<label class="spell-cast-check"><input type="checkbox" name="unarmored"> Без доспеха · КД 13 + ЛОВ</label>':''}
+            <p class="cast-notes"></p>
+            <div class="spell-cast-footer"><button type="submit">${fireball?'К урону и спасброскам':'Применить'}</button><span id="spellCastStatus" role="status"></span></div>
+        </form>`;
     }
     function bindSpellCast(spell){
         const form=document.getElementById('spellCastForm');if(!form)return;
-        const updateSlots=()=>{const caster=combatants.find(c=>String(c.id)===form.elements.caster.value);const slots=SpellEffects.availableSlots(caster,spell);form.elements.slot.innerHTML='<option value="">'+(spell.level===0?'Заговор · без ячейки':slots.length?'Без расхода ячейки':'Нет ячеек · без расхода')+'</option>'+slots.map(([key,slot])=>'<option value="'+key+'">'+(key.startsWith('coven-')?'Шабаш ':key.startsWith('pact-')?'Договор ':'')+key.replace(/^(?:pact|coven)-/,'')+' круг · '+(slot.max-(slot.used||0))+' осталось</option>').join('');form.elements.slot.value=SpellEffects.defaultSlot(caster,spell);};
-        form.elements.caster.onchange=()=>{form.elements.target.value=form.elements.caster.value;updateSlots();};updateSlots();
-        form.onsubmit=e=>{e.preventDefault();const status=document.getElementById('spellCastStatus');try{SpellEffects.cast(combatants,{spell,casterId:form.elements.caster.value,targetId:form.elements.target.value,slotLevel:form.elements.slot.value||null,round:currentRound,unarmored:!!form.elements.unarmored?.checked});const caster=combatants.find(c=>String(c.id)===form.elements.caster.value);addLog(caster,'✨ '+spell.spellName.split(/\s+\/\s+/)[0]);refreshSpellEffects();status.textContent='Применено';updateSlots();}catch(error){status.textContent=error.message;}};
+        const {target,slot,caster}=form.elements,status=form.querySelector('#spellCastStatus');
+        const kind=SpellEffects.kindOf(spell);
+        const actor=()=>combatants.find(c=>String(c.id)===caster.value);
+        const extras=[...form.querySelectorAll('input[name=extra]')];
+        function describe(){
+            const max=SpellEffects.limit(spell,slot.value);
+            const more=form.querySelector('details');
+            more.hidden=max===1||kind==='fireball'||combatants.length===1;
+            for(const box of extras){
+                box.parentElement.hidden=box.value===target.value;
+                if(box.parentElement.hidden||more.hidden)box.checked=false;
+            }
+            const n=1+extras.filter(b=>b.checked).length;
+            more.querySelector('summary').textContent='Другие цели · выбрано '+n+(Number.isFinite(max)?' из '+max:'');
+            const notes=[];
+            const scaling=SpellEffects.scaling(spell,slot.value);
+            if(scaling)notes.push((spell.healScaling?'Лечение ':'Урон ')+String(scaling).replace(/d(\d+)/gi,'к$1').replace(/MOD/g,'модификатор'));
+            if(kind==='fireball')notes.push('ЛОВ · успех ½. Ячейка расходуется при подтверждении урона.');
+            if(kind==='haste')notes.push('+2 КД, двойная скорость, преимущество на спасброски ЛОВ и дополнительное действие с ограничениями.');
+            if(kind==='bless')notes.push('+1к4 к атакам и спасброскам.');
+            if(spell.concentration)notes.push(actor()?.conditions.has('Концентрация')?'Прежняя концентрация и её эффекты завершатся.':'Требуется концентрация.');
+            if(!slot.value&&spell.level>0)notes.push('Без ячейки. Лимит врождённой магии проверьте вручную.');
+            form.querySelector('.cast-notes').textContent=notes.join(' · ');
+        }
+        function updateSlots(){
+            const slots=SpellEffects.availableSlots(actor(),spell).filter(([key])=>!key.startsWith('coven-')||HagCoven.spells.some(([en])=>findCovenSpell(en)===spell));
+            slot.replaceChildren(new Option(spell.level===0?'Заговор':'Без ячейки · вручную',''));
+            for(const [key,s] of slots)slot.add(new Option((key.startsWith('coven-')?'Шабаш ':key.startsWith('pact-')?'Договор ':'')+key.replace(/^(?:pact|coven)-/,'')+' круг · '+(s.max-(s.used||0))+' осталось',key));
+            slot.value=slots[0]?.[0]||'';
+            describe();
+        }
+        caster.onchange=()=>{target.value=caster.value;for(const b of extras)b.checked=false;updateSlots()};
+        form.onchange=describe;updateSlots();
+        form.onsubmit=e=>{
+            e.preventDefault();
+            const payload={spell,casterId:caster.value,targetIds:[target.value,...extras.filter(b=>b.checked).map(b=>b.value)],slotLevel:slot.value||null,round:currentRound,unarmored:!!form.elements.unarmored?.checked};
+            const apply=()=>{
+                SpellEffects.cast(combatants,payload);
+                addLog(actor(),'✨ '+spell.spellName.split(/\s+\/\s+/)[0]+(slot.value?' · '+slot.selectedOptions[0].text.split(' · ')[0]:''));
+                status.textContent='Применено';updateSlots();
+            };
+            try{
+                if(kind==='fireball'){
+                    const formula=SpellEffects.scaling(spell,slot.value);
+                    openBatchDamage(null,{type:'огонь',amount:rollDiceFormula(formula).total,formula,apply});
+                }else{apply();refreshSpellEffects()}
+            }catch(error){status.textContent=error.message}
+        };
     }
-    document.addEventListener('click',e=>{const button=e.target.closest('.spell-effect-remove');if(!button)return;SpellEffects.remove(combatants,button.dataset.effect);refreshSpellEffects();});
+    document.addEventListener('click',e=>{
+        const button=e.target.closest('.spell-effect-remove,.haste-recovery');if(!button)return;
+        const id=button.closest('[data-combat-id]').dataset.combatId;
+        if(button.dataset.effect)SpellEffects.remove(combatants,button.dataset.effect,id);
+        else{const c=combatants.find(a=>String(a.id)===id);if(c)delete c.hasteRecovery;}
+        refreshSpellEffects();
+    });
+
     function showSpellDetail(spell) {
         document.getElementById('spellDetailName').innerText = spell.spellName.split(/\s+\/\s+/)[0].trim();
         let levelText = spell.level === 0 ? 'Заговор' : `${spell.level} уровень`;
@@ -2553,41 +2540,38 @@ function findSpellById(id) {
         if (spell.components?.somatic) comps.push('С');
         if (spell.components?.material) comps.push('М');
         let compStr = comps.length ? comps.join(', ') : '—';
-        let materialDesc = spell.components?.materialDesc ? `<p><strong>Материалы:</strong> ${cleanText(spell.components.materialDesc)}</p>` : '';
-        let tags = [];
-        if (spell.ritual) tags.push('Ритуал');
-        if (spell.concentration) tags.push('Концентрация');
-        let tagsStr = tags.length ? ` (${tags.join(', ')})` : '';
-        let attackSave = '';
-        if (spell.attackRoll) attackSave = `<strong>Атака:</strong> +${spell.attackRoll}`;
-        else if (spell.saveDC) attackSave = `<strong>Сл спасброска:</strong> ${spell.saveDC}`;
-        else attackSave = '—';
-        let castingTime = spell.castingTime || '—';
-        let range = spell.range || '—';
-        let duration = spell.duration || '—';
-        duration = spellParameter(duration);
-        if (spell.concentration) duration = 'Концентрация, до ' + duration;
-        let damage = spell.damage || '—';
-        if (spell.damageType) damage += ` (${spell.damageType})`;
-        let source = spell.source || '—';
-        const safe=value=>Bestiary.esc(cleanText(value));
-        const units=spellParameter;
-        const row=(label,value)=>`<div class="spell-fact"><dt>${label}</dt><dd>${value}</dd></div>`;
-        let html = `<div class="spell-subtitle">${safe(levelText+schoolText+tagsStr)}</div><dl class="spell-facts">
-            ${row('Время накладывания',units(castingTime))}${row('Дистанция',units(range))}
-            ${row('Компоненты',safe(compStr)+(spell.components?.materialDesc?' ('+safe(spell.components.materialDesc)+')':''))}
-            ${row('Длительность',duration)}</dl>
-            ${spell.classes?.length?'<div class="spell-access"><strong>Классы</strong>'+spell.classes.map(c=>'<span class="bestiary-chip">'+safe(c)+'</span>').join('')+'</div>':'<div class="bestiary-empty">Доступность по классам и подклассам пока не подтверждена</div>'}
-            ${spell.subclasses?.length?'<div class="spell-access"><strong>Подклассы</strong>'+spell.subclasses.map(c=>'<span class="bestiary-chip">'+safe(c)+'</span>').join('')+'</div>':''}
-            <div class="spell-description">${renderSpellDescription(spell.description)}${spell.higherLevel?'<h4>На больших уровнях</h4>'+renderSpellDescription(spell.higherLevel):''}</div>
-            <div class="spell-source">Источник: ${safe(source)}</div>`;
+
+        const safe=value=>Bestiary.esc(Bestiary.clean(value));
+        const row=(label,value)=>'<div class="spell-fact"><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+        const chips=(label,items)=>items?.length?'<div class="spell-access"><strong>'+label+'</strong>'+items.map(x=>'<span class="bestiary-chip">'+safe(x)+'</span>').join('')+'</div>':'';
+        const casting=spellParameter(spell.castingTime)+(spell.activationCondition?' · '+safe(spell.activationCondition.replace(/^1 (?:ответное действие|реакция),?\s*/i,'')):'');
+        const duration=(spell.concentration?'Концентрация, до ':'')+spellParameter(spell.duration)+
+            (spell.alternativeDuration?' или '+spellParameter(spell.alternativeDuration):'');
+        const mats=[spell.components?.materialDesc,
+            spell.materialCost?('всего '+spell.materialCost.toLocaleString('ru')+' зм'):'',
+            spell.materialConsumed==='optional'?'расход по условию':spell.materialConsumed?'расходуется':''
+        ].filter(Boolean).map(safe).join(' · ');
+        const facts=[row('Время накладывания',casting),row('Дистанция',spellParameter(spell.range)),
+            row('Компоненты',compStr+(mats?' ('+mats+')':'')),row('Длительность',duration)];
+        if(spell.area)facts.push(row('Область',safe(spell.area)));
+        if(spell.saveAbilities?.length)facts.push(row('Спасбросок',safe(spell.saveAbilities.join(' / '))));
+        if(spell.attackTypes?.length)facts.push(row('Атака заклинанием',safe(spell.attackTypes.join(' / '))));
+        const original=SpellCatalogue.english(spell.spellName);
+        const title=levelText+schoolText+(spell.ritual?' · Ритуал':'')+
+            (original!==spell.spellName?' · '+original:'')+' · '+spell.source;
+        const html='<div class="spell-subtitle">'+Bestiary.esc(title)+'</div><dl class="spell-facts">'+facts.join('')+'</dl>'+
+            chips('Классы',spell.classes)+chips('Подклассы',spell.subclasses)+
+            (!spell.accessKnown?'<div class="bestiary-empty">Доступность по классам не подтверждена</div>':'')+
+            (spell.foundryGrants?.length?'<details><summary>Дополнительные связи Foundry · без сверки</summary>'+chips('Выдача и выбор',spell.foundryGrants)+'</details>':'')+
+            '<div class="spell-description">'+renderSpellDescription(spell.description)+(spell.higherLevel?'<h4>На больших уровнях</h4>'+renderSpellDescription(spell.higherLevel):'')+'</div>';
         document.getElementById('spellDetailContent').innerHTML = spellCastControls(spell)+html;
         bindSpellCast(spell);
         document.querySelectorAll('#spellDetailContent .spell-link').forEach(link => {
+            bindSpellHint(link);
             link.onclick = (e) => {
                 e.stopPropagation();
                 const spellName = link.getAttribute('data-spell');
-                const found = allSpellsList.find(s => s.spellName === spellName);
+                const found = findSpellById(link.dataset.spellId)||findSpellByName(spellName);
                 if (found) showSpellDetail(found);
             };
         });
@@ -2597,23 +2581,28 @@ function findSpellById(id) {
     function showAllSpells() {
         const container = document.getElementById('allSpellsList');
         const searchInput = document.getElementById('spellSearchInput');
+        const makeItem=spell=>{
+            const div=document.createElement('div');
+            div.className='spell-item spell-school-'+spell.school;
+            div.innerHTML='<span class="spell-name">'+escapeHtml(SpellCatalogue.split(spell.spellName)[0])+
+                '</span><span class="spell-level">'+escapeHtml(spell.source)+' · '+(spell.level===0?'Заговор':spell.level+' ур.')+'</span>';
+            div.onclick=()=>showSpellDetail(spell);
+            if(div.setAttribute)bindSpellHint(div,spell);
+            return div;
+        };
         fillCatalogueFilter('spellLevelFilter',allSpellsList.map(s=>s.level),'Все уровни',x=>Number(x)===0?'Заговоры':x+' уровень');
-        fillCatalogueFilter('spellClassFilter',allSpellsList.flatMap(s=>s.classes||[]),'Все классы');
+        fillCatalogueFilter('spellClassFilter',allSpellsList.flatMap(s=>(s.classes||[]).map(c=>c.replace(/ \(TCE\)$/,''))),'Все классы');
         fillCatalogueFilter('spellSchoolFilter',allSpellsList.map(s=>s.school||'Не указана'),'Все школы');
         fillCatalogueFilter('spellSourceFilter',allSpellsList.map(s=>sourceKey(s.source)),'Все источники',x=>sourceTitles[x]||x);
         const selected=()=>({level:document.getElementById('spellLevelFilter').value,class:document.getElementById('spellClassFilter').value,school:document.getElementById('spellSchoolFilter').value,source:document.getElementById('spellSourceFilter').value});
         function render(filter = '') {
             const f=selected();
-            const filtered = allSpellsList.filter(s => s.spellName.toLowerCase().includes(filter.trim().toLowerCase()) && (f.level==='all'||Number(s.level)===Number(f.level)) && (f.class==='all'||(s.classes||[]).includes(f.class)) && (f.school==='all'||(s.school||'Не указана')===f.school) && (f.source==='all'||sourceKey(s.source)===f.source));
+            const matches=SpellCatalogue.matches(allSpellsList,globalThis.FoundryData?.aliases,filter);
+            const filtered = allSpellsList.filter(s => matches(s) && (f.level==='all'||Number(s.level)===Number(f.level)) && (f.class==='all'||(s.classes||[]).some(c=>c.replace(/ \(TCE\)$/,'')===f.class)) && (f.school==='all'||(s.school||'Не указана')===f.school) && (f.source==='all'||sourceKey(s.source)===f.source));
             document.getElementById('spellResultCount').textContent='Найдено: '+filtered.length;
             container.innerHTML = '';
             if (filter.trim() !== '' || Object.values(f).some(v=>v!=='all')) {
-                filtered.forEach(spell => {
-                    const div = document.createElement('div');
-                    div.className = `spell-item spell-school-${spell.school}`;
-                    div.innerHTML = `<span class="spell-name">${cleanText(spell.spellName.split(/\s+\/\s+/)[0].trim())}</span><span class="spell-level">${spell.level===0?'Заговор':spell.level+' ур'}</span>`;                    div.onclick = () => showSpellDetail(spell);
-                    container.appendChild(div);
-                });
+                filtered.forEach(spell=>container.appendChild(makeItem(spell)));
             } else {
                 const byLevel = {};
                 filtered.forEach(s => { const key = s.level; if (!byLevel[key]) byLevel[key] = []; byLevel[key].push(s); });
@@ -2636,13 +2625,11 @@ function findSpellById(id) {
                         const schoolContent = document.createElement('div');
                         schoolContent.className = 'folder-content collapsed';
                         schoolContent.id = `spell-school-${lvl}-${school.replace(/\s+/g, '_')}`;
-                        bySchool[school].forEach(spell => {
-                            const div = document.createElement('div');
-                            div.className = `spell-item spell-school-${spell.school}`;
-                            div.innerHTML = `<span class="spell-name">${cleanText(spell.spellName.split(/\s+\/\s+/)[0].trim())}</span><span class="spell-level">${spell.level===0?'Заговор':spell.level+' ур'}</span>`;                            div.onclick = () => showSpellDetail(spell);
-                            schoolContent.appendChild(div);
-                        });
-                        schoolHeader.onclick = () => schoolContent.classList.toggle('collapsed');
+
+                        schoolHeader.onclick=()=>{
+                            if(!schoolContent.childElementCount)bySchool[school].forEach(spell=>schoolContent.appendChild(makeItem(spell)));
+                            schoolContent.classList.toggle('collapsed');
+                        };
                         folderContent.appendChild(schoolHeader);
                         folderContent.appendChild(schoolContent);
                     }
@@ -2677,7 +2664,7 @@ function findSpellById(id) {
     }
 
     // ========== Основные функции трекера ==========
-    function addCombatant(data) {
+    function addCombatant(data,defer=false) {
         const sourceActor=data.isMonster&&fullMonstersMap.get(data.name?.toLowerCase());
         const fixed=sourceActor?.fixedHp;
         let hpResult = fixed ? {total:fixed,rolls:[]} : data.isMonster ? rollHP(data.hpFormula) : { total: data.maxHp || 30, rolls: [], formula: data.hpFormula };
@@ -2716,6 +2703,7 @@ function findSpellById(id) {
             addLog(newChar, `❤️🎲 ХП: ${totalMsg}`);
         }
         combatants.push(newChar);
+        if(defer)return;
         renderCombat();
         saveCurrentStateToSession();
     }
@@ -2734,9 +2722,9 @@ function findSpellById(id) {
             else{c.concentrationChecks||=[];c.concentrationChecks.push({damage:concentrationDamage,dc:Math.max(10,Math.floor(concentrationDamage/2))});}
         }
         record(`Урон ${dmg} → ❤️ ${c.currentHp}/${c.maxHp}`);
-        if(!defer){renderCombat();saveCurrentStateToSession();}
+        if(!defer){renderCombat(c.currentHp>0?c:null);saveCurrentStateToSession();}
     }
-function openBatchDamage(first){
+function openBatchDamage(first,cast=null){
  const dlg=document.createElement('dialog');
  dlg.id='damageTable';
  let healing=false; dlg.setAttribute('aria-label','Массовый урон и лечение');
@@ -2744,25 +2732,51 @@ function openBatchDamage(first){
  const buttons=modes.map(([label,k])=>`<button type="button" data-scale="${k}" title="${k?label:'Пропустить'}">${label}</button>`).join('');
  dlg.innerHTML=`<form>
  <header><div class="modes"><button type="button" data-kind="damage" aria-pressed="true">⚔ Урон</button><button type="button" data-kind="heal" aria-pressed="false">♥ Лечение</button></div><button type="button" data-close aria-label="Закрыть">×</button></header>
- <div class="sides" role="group" aria-label="Цели"><button type="button" data-side="party">Герои и союзники</button><button type="button" data-side="enemy">Монстры</button></div>
+ <div class="sides" role="group" aria-label="Цели"><button type="button" data-side="all">Обе стороны</button><button type="button" data-side="party">Герои и союзники</button><button type="button" data-side="enemy">Монстры</button></div>
  <section><label><span>Общий урон</span> <input name="base" type="number" min="0" max="99999" placeholder="0" inputmode="numeric"></label>
  <button type="button" data-all="1">Всем полный</button><button type="button" data-all=".5">Всем ½</button><button type="button" data-all="0">Снять выбор</button></section>
+ <div class="damage-type"><label>Тип <select name="damageType"><option value="">Не учитывать защиту</option>${CombatRules.types.map(t=>'<option>'+t+'</option>').join('')}</select></label><small>Половина при успехе спасброска. Автоматически учитывается только явная безусловная защита монстра. Нажмите итог для ручного расчёта.</small></div>
  <div class="targets">${combatants.map((c,i)=>`<div class="target" data-i="${i}" data-k="${c.id===first?1:0}">
  <button type="button" class="who">${escapeHtml(CombatLabels.label(c))}<small>♥ ${c.currentHp}/${c.maxHp}${c.tempHp?' +'+c.tempHp:''}</small></button>
  <input aria-label="Урон: ${escapeHtml(c.name)}" type="number" min="0" max="99999" inputmode="numeric">
- <div class="modes">${buttons}</div><output></output></div>`).join('')}</div>
+ <div class="modes">${buttons}</div><button type="button" class="damage-total" aria-pressed="false"><output></output><small></small></button></div>`).join('')}</div>
  <footer><span></span><button type="submit">Нанести урон</button></footer></form>`;
  document.body.append(dlg);
  const form=dlg.querySelector('form'),rows=[...dlg.querySelectorAll('.target')],base=form.elements.base;
  const sideOf=c=>c.isMonster&&!c.isAlly?'enemy':'party';
- let side=sideOf(combatants.find(c=>c.id===first)||combatants[0]);
- const visible=r=>sideOf(combatants[r.dataset.i])===side;
+ let side=cast?'all':sideOf(combatants.find(c=>c.id===first)||combatants[0]);
+ const damageType=form.elements.damageType;
+ if(cast){
+   damageType.value=cast.type;base.value=cast.amount;
+   form.querySelector('label span').textContent='Огненный шар · '+cast.formula.replace('d','к');
+   form.querySelector('[data-kind=heal]').hidden=true;
+ }
+ const defenses=combatants.map(c=>{
+   const full=c.isMonster&&fullMonstersMap.get((c.sourceName||c.name).toLowerCase());
+   if(!full)return {};
+   const traits=StrahdCampaign.defenses(c,full);
+   return Object.fromEntries(['damage_immunities','damage_resistances','damage_vulnerabilities'].map(k=>[k,translateList(extractString(traits[k]),'damage')]));
+ });
+ const visible=r=>side==='all'||sideOf(combatants[r.dataset.i])===side;
  for(const tab of form.querySelectorAll('[data-side]')){
-   const n=combatants.filter(c=>sideOf(c)===tab.dataset.side).length;
+   const n=tab.dataset.side==='all'?combatants.length:combatants.filter(c=>sideOf(c)===tab.dataset.side).length;
    tab.textContent+=' · '+n;
    tab.disabled=!n;
  }
- const amountFor=r=>{const c=combatants[r.dataset.i];const n=Math.floor(Number(r.querySelector('input').value||base.value)*Number(r.dataset.k));return healing?Math.min(n,Math.max(0,c.maxHp-c.currentHp)):n};
+ const calculate=r=>{
+   const c=combatants[r.dataset.i],baseValue=Number(r.querySelector('input').value||base.value);
+   const result=CombatRules.damage(baseValue,Number(r.dataset.k),healing?'':damageType.value,defenses[r.dataset.i],!healing&&r.dataset.manual==='1');
+   if(healing)result.amount=Math.min(result.amount,Math.max(0,c.maxHp-c.currentHp));
+   return result;
+ };
+ form.addEventListener('wheel',e=>{
+   const input=e.target.closest('input[type=number]');
+   if(!input||!e.deltaY||e.ctrlKey||e.altKey||e.metaKey)return;
+   e.preventDefault();
+   const n=Number(input.value||base.value);
+   input.value=Math.min(99999,Math.max(0,n-Math.sign(e.deltaY)*(e.shiftKey?5:1)));
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+ },{passive:false});
  function update(){
   let count=0;
   for(const tab of form.querySelectorAll('[data-side]'))tab.setAttribute('aria-pressed',tab.dataset.side===side);
@@ -2772,11 +2786,18 @@ function openBatchDamage(first){
    if(row.hidden)continue;
    row.querySelector('input').placeholder=base.value||'0';
    for(const b of row.querySelectorAll('[data-scale]'))b.setAttribute('aria-pressed',Number(b.dataset.scale)===Number(row.dataset.k));
-   const amount=amountFor(row);if(amount>0)count++;
-   row.querySelector('output').textContent=amount?(healing?'+':'−')+amount:'—';
+   const c=combatants[row.dataset.i],{amount,reasons}=calculate(row);
+   if(amount>0)count++;
+   const total=row.querySelector('.damage-total');
+   total.disabled=healing||!damageType.value;
+   total.setAttribute('aria-pressed',String(!healing&&row.dataset.manual==='1'));
+   total.title=total.disabled?'Итог':Object.values(defenses[row.dataset.i]).filter(v=>v&&v!=='—').join(' · ')+' · Переключить ручной расчёт';
+   total.querySelector('small').textContent=Number(row.dataset.k)?[...reasons,'→ '+CombatRules.preview(c,amount,healing)+' ХП'].join(' · '):'';
+   row.querySelector('output').textContent=amount?(healing?'+':'−')+amount:Number(row.dataset.k)?'0':'—';
   }
   dlg.querySelector('footer span').textContent=(healing?'Восстановят ХП: ':'Получат урон: ')+count;
-  dlg.querySelector('[type=submit]').disabled=!count;
+  dlg.querySelector('[type=submit]').disabled=!count&&!(cast&&Number(base.value)>0&&rows.some(r=>visible(r)&&Number(r.dataset.k)));
+  form.querySelector('.damage-type').hidden=healing;
  }
  form.oninput=e=>{
   const row=e.target.closest('.target');
@@ -2801,14 +2822,16 @@ function openBatchDamage(first){
   }
   if(b.dataset.all)for(const r of rows.filter(visible))r.dataset.k=b.dataset.all;
   const r=b.closest('.target');
-  if(r)r.dataset.k=b.dataset.scale??(Number(r.dataset.k)?'0':'1');
+  if(b.matches('.damage-total'))r.dataset.manual=r.dataset.manual==='1'?'0':'1';
+  else if(r)r.dataset.k=b.dataset.scale??(Number(r.dataset.k)?'0':'1');
   update();
  };
  form.onsubmit=e=>{
   e.preventDefault();
-  const hits=rows.filter(visible).map(r=>[combatants[r.dataset.i],amountFor(r)]).filter(([,n])=>n>0);
+  const hits=rows.filter(r=>visible(r)&&Number(r.dataset.k)).map(r=>[combatants[r.dataset.i],calculate(r).amount]).filter(([,n])=>n>0||cast);
   if(!hits.length)return;
   flushCombatHistory();
+  if(cast)try{cast.apply()}catch(error){dlg.querySelector('footer span').textContent=error.message;return;}
   for(const [c,n] of hits)(healing?applyHeal:applyDamage)(c,n,true);
   dlg.close();renderCombat();saveCurrentStateToSession();
  };
@@ -2827,7 +2850,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         addLog(c,`Концентрация · СЛ ${check.dc}: ${passed?'успех':'провал'}`);
         renderCombat();saveCurrentStateToSession();
     }
-    function applyHeal(c, amount, defer=false) { c.currentHp = Math.min(c.maxHp, c.currentHp + amount); addLog(c, `💚 Лечение +${amount} → ${c.currentHp}/${c.maxHp}`,defer); }
+    function applyHeal(c, amount, defer=false) {
+        const healed=Math.min(Math.max(0,c.maxHp-c.currentHp),Math.floor(Number(amount)));
+        if(!Number.isFinite(healed)||healed<=0)return;
+        c.currentHp+=healed;
+        addLog(c,'💚 Лечение +'+healed+' → '+c.currentHp+'/'+c.maxHp);
+        if(!defer){renderCombat(c);saveCurrentStateToSession();}
+    }
     function randomizeHealth(c) { 
         if (!c.isMonster || !c.hpFormula) return; 
         let hpResult = rollHP(c.hpFormula);
@@ -2876,23 +2905,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         } else { 
             if(cond==="Концентрация" && c.conditions.has(cond)){SpellEffects.endConcentration(combatants,c);}
             else if(c.conditions.has(cond)) c.conditions.delete(cond);
-            else c.conditions.add(cond); 
+            else {
+                c.conditions.add(cond);
+                if(c.conditions.has('Концентрация')&&['Недееспособный','Парализованный','Бессознательный','Окаменевший','Ошеломлённый'].includes(cond))
+                    SpellEffects.endConcentration(combatants,c);
+            }
         } 
         renderCombat(); 
         saveCurrentStateToSession(); 
     }
     function stepCombatTurn(direction) {
         const next=PlayerDisplay.step(combatants,currentTurnIndex,direction);if(!next)return;
+        if(direction>0)CombatRules.endTurn(combatants[currentTurnIndex]);
         currentTurnIndex=next.index;
         if(next.wrapped){if(direction>0)currentRound++;else if(currentRound>0)currentRound--;document.getElementById('roundNumberTop').innerText=currentRound;addLog(combatants[currentTurnIndex],`🌀 Раунд ${currentRound}`);}
-        if(direction>0)StrahdCampaign.startTurn(combatants[currentTurnIndex],combatants,currentRound);
+        if(direction>0){
+            const actor=combatants[currentTurnIndex];
+            CombatRules.startTurn(actor,currentRound);
+            if(actor.rechargePending?.length)addLog(actor,'Перезарядка · '+actor.rechargePending.map(k=>k.split('|').slice(1).join('|')).join(', '));
+            SpellEffects.advance(combatants,currentRound,actor);
+            StrahdCampaign.startTurn(actor,combatants,currentRound);
+        }
         renderCombat();scrollToCurrentTurn();saveCurrentStateToSession();
     }
     function nextTurn(){stepCombatTurn(1);}
     function prevTurn(){stepCombatTurn(-1);}
     function resetRound() { currentRound = 0; document.getElementById('roundNumberTop').innerText = currentRound; addLog(combatants[0] || {log:[]}, `🌀 Раунд сброшен на 0`); renderCombat(); saveCurrentStateToSession(); }
     function scrollToCurrentTurn() { setTimeout(() => { const currentCard = document.querySelector(`.combat-card.current-turn-hero, .combat-card.current-turn-monster`); if (currentCard) currentCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
-    function addLog(c, msg, defer=false) { if (!c) return; if (!c.log) c.log = []; c.log.unshift(`🕒 ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})} ${msg}`); if (c.log.length > 3) c.log.pop(); if(defer)return; renderCombat(); saveCurrentStateToSession(); }
+    function addLog(c, msg) { if (!c) return; if (!c.log) c.log = []; c.log.unshift(`🕒 ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})} ${msg}`); if (c.log.length > 3) c.log.pop();  }
 
     let dragSrcId = null;
     function attachDragEvents(card, id) {
@@ -3000,18 +3040,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         return map[cond] || "";
     }
 
-    function renderCombat() {
+    const cardViews=new WeakMap();
+    function renderCombat(changed=null) {
         CombatLabels.ensure(combatants);
         CombatLabels.syncKnowledge(combatants,knownMonsterTypes);
         HagCoven.sync(combatants);
         const grid = document.getElementById('combatantsGrid');
-        for(const id of selectedCombatants)if(!combatants.some(c=>c.id===id))selectedCombatants.delete(id);
 
-        SpellEffects.advance(combatants,currentRound);
+
         if (!combatants.length) { PlayerDisplay.publish(combatants,currentTurnIndex,currentRound);grid.innerHTML = '<div style="padding:60px;text-align:center;"><i class="fa-solid fa-user-plus"></i> Добавьте героев или монстров из бестиария</div>'; return; }
-        SpellEffects.advance(combatants,currentRound);
-        let html = '';
+        const oldCards=new Map([...grid.querySelectorAll('.combat-card')].map(el=>[Number(el.dataset.combatId),el]));
+        if(!oldCards.size)grid.replaceChildren();
+        const refreshed=new Set();
+        const isolated=changed&&!changed.covenGroup&&!StrahdBossRules.isStrahd(changed)&&oldCards.size===combatants.length;
+        const focus=document.activeElement, focusedCard=focus?.closest?.('.combat-card');
+        const field=focusedCard&&focus.matches('input')?focus.classList[0]:null;
+        const selection=field?[focus.selectionStart,focus.selectionEnd]:null;
         combatants.forEach((c, idx) => {
+            const previous=oldCards.get(c.id);
+            oldCards.delete(c.id);
+            const view=cardViews.get(previous);
+            if(isolated&&changed!==c&&view?.owner===c)return;
             if(c.isMonster)FeatRules.before(c);
             if (!c.isMonster) HeroCard.ensure(c);
             else {const full=monstersReady?fullMonstersMap.get((c.sourceName||c.name).toLowerCase()):null;if(full){if(!full._customMonster&&/\/ (?:Green|Night|Sea) Hag$/.test(full.name))c.spellSlots=Object.fromEntries(Object.entries(c.spellSlots||{}).filter(([k])=>k.startsWith('coven-')));c.stats=structuredClone(full.stats||c.stats);c.spellSlots||={};for(const [key,slot] of Object.entries(full.spellSlots||{}))if(!c.spellSlots[key])c.spellSlots[key]=structuredClone(slot);if(full._customMonster){c.spellSlots={...MonsterMechanics.syncSlots(c.spellSlots,full.spellSlots),...Object.fromEntries(Object.entries(c.spellSlots).filter(([k])=>k.startsWith('coven-')))};c.spellSaveDC=full.spellSaveDC;c.spellAttack=full.spellAttack;}for(const entry of full._customMonster||/\/ (?:Green|Night|Sea) Hag$/.test(full.name)?[]:[...(full.features||[]),...(full.actions||[])]){if(!/заклинан|колдовство|spellcasting/i.test(entry.name))continue;for(const [key,slot] of Object.entries(parseSpellSlots(entry._displayDescription??entry.description)))if(!c.spellSlots[key])c.spellSlots[key]=slot;}}SpellEffects.updateMonsterArmor(c);FeatRules.apply(c);}
@@ -3021,7 +3070,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             const concentrationHtml=check?`<div class="concentration-check" role="status"><span>Концентрация · ТЕЛ${FeatRules.has(c,'104-war-caster')?' · преимущество':''} <b>СЛ ${check.dc}</b>${c.concentrationChecks.length>1?` · ещё ${c.concentrationChecks.length-1}`:''}</span><div><button class="concentration-pass" data-id="${c.id}">Успех</button><button class="concentration-fail" data-id="${c.id}">Провал</button></div></div>`:'';
             const isCurrent = idx === currentTurnIndex;
             let turnClass = isCurrent ? (c.isMonster ? 'current-turn-monster' : 'current-turn-hero') : '';
-            const activeConds = c.conditions.size + (c.exhaustion > 0 ? 1 : 0);
+            const activeConds = c.conditions.size;
             const heroTraits=!c.isMonster?HeroCard.sensesAndDefenses(c):null;
             const raceDefense=heroTraits?.resistances.length?`Сопротивление: ${heroTraits.resistances.join(', ')}`:'';
             const raceImmunity=heroTraits?.poisonImmunity?'Иммунитет к урону ядом':'';
@@ -3031,7 +3080,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             const monsterSenses=monsterFull?extractString(monsterFull.senses):'';
             const monsterPassive=(Number(monsterFull?.passivePerception)||Number(monsterSenses.match(/пассивн(?:ое|ый)\s+восприяти[ея]\s*(\d+)/i)?.[1]))+FeatRules.total(c,'passive')+(Math.floor(((c.stats?.wis?.score??10)-10)/2)-Math.floor(((monsterFull?.stats?.wis?.score??c.stats?.wis?.score??10)-10)/2));
             const monsterSight=monsterSenses.match(/(?:т[её]мное зрение|darkvision)\s*(\d+)?\s*(?:фт|фут|ft|feet)?/i);
-            const cardSenses=c.isMonster?`${Number.isFinite(monsterPassive)&&monsterPassive>0?`<span title="Пассивное восприятие"><i class="fa-solid fa-eye"></i> Воспр. ${monsterPassive}</span>`:''}${monsterSight?`<span title="Тёмное зрение"><i class="fa-solid fa-moon"></i> Тёмное зрение${monsterSight[1]?' '+monsterSight[1]+' фт':''}</span>`:''}`:`<button type="button" class="hero-passive" title="Пассивное восприятие · нажмите, чтобы изменить" aria-label="Изменить пассивное восприятие: ${HeroCard.passivePerception(c)}"><i class="fa-solid fa-eye"></i> Воспр. ${HeroCard.passivePerception(c)}</button>`;
+            const cardSenses=c.isMonster?`${Number.isFinite(monsterPassive)&&monsterPassive>0?`<span data-tooltip="${escapeHtml(monsterSenses||'Пассивное восприятие')}"><i class="fa-solid fa-eye"></i> Воспр. ${monsterPassive}</span>`:''}${monsterSight?`<span data-tooltip="${escapeHtml(monsterSenses)}"><i class="fa-solid fa-moon"></i> Тёмное зрение${monsterSight[1]?' '+monsterSight[1]+' фт':''}</span>`:''}`:`<button type="button" class="hero-passive" title="Пассивное восприятие · нажмите, чтобы изменить" aria-label="Изменить пассивное восприятие: ${HeroCard.passivePerception(c)}"><i class="fa-solid fa-eye"></i> Воспр. ${HeroCard.passivePerception(c)}</button>`;
             let statsHtml = '';
             if (!c.isMonster || ['str','dex','con','int','wis','cha'].every(k=>Number.isFinite(Number(c.stats?.[k]?.score)))) statsHtml = HeroCard.summaryStats(c);
             if(monsterFull){const defenses=[['damage_vulnerabilities','Уязвимости','fa-heart-crack','damage'],['damage_resistances','Сопротивления','fa-shield-halved','damage'],['damage_immunities','Иммунитеты к урону','fa-shield','damage'],['condition_immunities','Иммунитеты к состояниям','fa-heart-circle-check','conditions']];statsHtml+=`<div class="monster-defenses">${defenses.map(([key,label,icon,kind])=>{const value=translateList(extractString(StrahdCampaign.defenses(c,monsterFull)[key]),kind);return value&&value!=='—'?`<button type="button" aria-label="${label}" data-tooltip="${escapeHtml(label+': '+value)}"><i class="fa-solid ${icon}"></i><span>${label==='Уязвимости'?'Уязв.':label==='Сопротивления'?'Сопр.':label==='Иммунитеты к урону'?'Иммун.':'Состояния'}</span></button>`:'';}).join('')}</div>`;}
@@ -3044,9 +3093,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             let activeConditionsHtml = '';
             c.conditions.forEach(cond => { 
                 let display = cond==="Истощённый" && c.exhaustion>0 ? `Истощённый (${c.exhaustion})` : cond; 
-                activeConditionsHtml += `<div class="condition-badge ${getConditionClass(cond)}" data-cond="${cond}" data-id="${c.id}" data-tooltip="Нажмите, чтобы снять">${display}</div>`; 
+                activeConditionsHtml += `<div class="condition-badge ${getConditionClass(cond)}" data-cond="${escapeHtml(cond)}" data-id="${c.id}" data-tooltip="${escapeHtml((conditionHints[cond]||cond)+' · Нажмите, чтобы снять')}">${escapeHtml(display)}</div>`;
             });
-            const bgStyle = c.avatar ? `background-image: url('${c.avatar}');` : '';
+            const bgStyle = c.avatar ? 'background-image:url('+JSON.stringify(String(c.avatar))+')' : '';
             let slotsHtml = '';
             if (c.isMonster && c.spellSlots && Object.keys(c.spellSlots).length) {
                 slotsHtml = '<div class="spell-slots">';
@@ -3064,30 +3113,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 slotsHtml += '</div>';
             }
             let legendaryHtml='';
-            if(monsterFull){const resources=MonsterMechanics.ensure(c,monsterFull,currentRound);legendaryHtml='<div class="legendary-resources">'+Object.entries(resources).map(([key,r])=>`<div><span data-tooltip="${key==='actions'?'Восстанавливаются в новом раунде':'Расходуются за день; восстановить можно кнопкой ↺'}">${key==='actions'?'Лег. действ.':'Лег. сопр.'} <b>${r.max-r.used}/${r.max}</b></span><button class="legendary-spend" data-id="${c.id}" data-resource="${key}" ${r.used>=r.max?'disabled':''} data-tooltip="Потратить один заряд">−</button><button class="legendary-restore" data-id="${c.id}" data-resource="${key}" data-tooltip="Восстановить один заряд">+</button></div>`).join('')+'</div>';}
+            if(monsterFull){const resources=MonsterMechanics.ensure(c,monsterFull,currentRound);legendaryHtml='<div class="legendary-resources">'+Object.entries(resources).map(([key,r])=>`<div><span data-tooltip="${key==='actions'?'Восстанавливаются в начале своего хода. Используйте одно действие в конце чужого хода.':'Расходуются за день; восстановить можно кнопкой ↺'}">${key==='actions'?'Лег. действ.':'Лег. сопр.'} <b>${r.max-r.used}/${r.max}</b></span><button class="legendary-spend" data-id="${c.id}" data-resource="${key}" ${r.used>=r.max?'disabled':''} data-tooltip="Потратить один заряд">−</button><button class="legendary-restore" data-id="${c.id}" data-resource="${key}" data-tooltip="Восстановить один заряд">+</button></div>`).join('')+'</div>';}
             let randomHpTooltip = c.hpFormula ? `Бросить ${c.hpFormula}` : 'Бросить ХП по формуле';
-            html += `<div class="combat-card ${c.isMonster ? 'monster-card' : 'hero-card'} ${turnClass} ${c.isAlly?'ally-card':''} ${selectedCombatants.has(c.id)?'batch-selected':''}" data-combat-id="${c.id}">
-                ${c.avatar ? `<div class="card-bg" style="${bgStyle}"></div><div class="card-overlay"></div>` : ''}
+            const html = `<div class="combat-card ${c.isMonster ? 'monster-card' : 'hero-card'} ${turnClass} ${c.isAlly?'ally-card':''} " data-combat-id="${c.id}">
+                ${c.avatar ? `<div class="card-bg" style="${escapeHtml(bgStyle)}"></div><div class="card-overlay"></div>` : ''}
                 ${isCurrent?'<div class="turn-flames" aria-hidden="true"></div>':''}
                 <div class="card-content">
                     ${isCurrent?'<div class="turn-label"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Сейчас ходит</div>':''}
-                    <div class="combat-name-row">${c.isMonster?`<span class="monster-number" data-tooltip="Номер существа в текущем бою">№${c.monsterNumber}</span><button class="monster-knowledge" aria-pressed="${c.nameKnown===true}" aria-label="${c.nameKnown?'Скрыть название этого вида от игроков':'Раскрыть название этого вида игрокам'}" data-tooltip="${c.nameKnown?'Известное существо: нажми, чтобы скрыть этот вид':'Название скрыто от игроков: нажми, чтобы раскрыть весь вид'}"><i class="fa-solid ${c.nameKnown?'fa-eye':'fa-eye-slash'}"></i></button>`:''}<input class="name-input" data-field="name" data-id="${c.id}" value="${escapeHtml(c.name)}" data-tooltip="Имя персонажа (можно редактировать)"></div>
-                    <div class="card-header"><label class="combat-select-label" title="Выбрать для общего урона"><input type="checkbox" class="combat-select" data-id="${c.id}" ${selectedCombatants.has(c.id)?'checked':''} aria-label="Выбрать ${escapeHtml(c.name)} для общего урона"><span class="combat-select-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span></label>${c.isMonster?`<button type="button" class="ally-toggle" data-id="${c.id}" aria-pressed="${!!c.isAlly}" aria-label="${c.isAlly?'Сделать врагом':'Сделать союзником'}" title="${c.isAlly?'Союзник · сделать врагом':'Враг · сделать союзником'}"><i class="fa-solid ${c.isAlly?'fa-handshake':'fa-khanda'}" aria-hidden="true"></i></button>`:''}
+                    <div class="combat-name-row">${c.isMonster?`<span class="monster-number" data-tooltip="Номер существа в текущем бою">№${c.monsterNumber}</span><button class="monster-knowledge" aria-pressed="${c.nameKnown===true}" aria-label="${c.nameKnown?'Скрыть название этого вида от игроков':'Раскрыть название этого вида игрокам'}" data-tooltip="${c.nameKnown?'Известное существо: нажми, чтобы скрыть этот вид':'Название скрыто от игроков: нажми, чтобы раскрыть весь вид'}"><i class="fa-solid ${c.nameKnown?'fa-eye':'fa-eye-slash'}"></i></button>`:''}<input class="name-input" data-field="name" data-id="${c.id}" value="${escapeHtml(c.name)}" data-tooltip="${escapeHtml(c.name)} · Нажмите для переименования"></div>
+                    <div class="card-header"><label class="combat-select-label" data-tooltip="Массовый урон и лечение"><input type="checkbox" class="combat-select" data-id="${c.id}"  aria-label="Массовый урон и лечение, ${escapeHtml(c.name)}"><span class="combat-select-mark" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span></label>${c.isMonster?`<button type="button" class="ally-toggle" data-id="${c.id}" aria-pressed="${!!c.isAlly}" aria-label="${c.isAlly?'Сделать врагом':'Сделать союзником'}" title="${c.isAlly?'Союзник · сделать врагом':'Враг · сделать союзником'}"><i class="fa-solid ${c.isAlly?'fa-handshake':'fa-khanda'}" aria-hidden="true"></i></button>`:''}
                         <button class="info-burger" data-id="${c.id}" data-tooltip="Подробная информация о существе"><i class="fa-brands fa-buffer"></i></button>
                     </div>
                     <div style="display:flex; justify-content:space-between; gap:6px; align-items:center; margin-top:4px;">
                         <div style="display:flex; gap:6px; align-items:center;">
-                            <div class="ac-badge" data-tooltip="${escapeHtml(c.isMonster?'Класс Доспеха':HeroCard.breakdown(c,'ac'))}"><i class="fa-solid fa-shield"></i> <input class="ac-edit" data-id="${c.id}" value="${c.ac}"></div>
-                            ${c.speed ? `<div class="ac-badge" title="Скорость" data-tooltip="Скорость"><i class="fa-solid fa-shoe-prints"></i> ${c.speed}</div>` : ''}
+                            <div class="ac-badge" data-tooltip="${escapeHtml(c.isMonster?['Класс доспеха',monsterFull?.acOrigin,SpellEffects.hasteBonus(c)?'Ускорение +2':''].filter(Boolean).join(' · '):HeroCard.breakdown(c,'ac'))}"><i class="fa-solid fa-shield"></i> <input class="ac-edit" ${c.activeSpellEffects?.some(e=>e.kind==='mageArmor')?'readonly':''} data-id="${c.id}" value="${c.ac}"></div>
+                            ${c.speed ? `<div class="ac-badge" data-tooltip="${escapeHtml((monsterFull?MonsterMechanics.text(monsterFull.speed):'Скорость '+c.speed+' фт.')+(SpellEffects.hasteBonus(c)?' · Ускорение ×2':''))}"><i class="fa-solid fa-shoe-prints"></i> ${SpellEffects.speed(c,c.speed)}</div>` : ''}
                         </div>
-                        <div style="display:flex; gap:2px;"><input class="init-input" data-id="${c.id}" value="${c.initiative}" data-tooltip="Инициатива"><button class="init-roll-btn" data-id="${c.id}" data-tooltip="Бросить 1d20 + бонус"><i class="fa-solid fa-dice-d20"></i> d20</button></div>
+                        <div style="display:flex; gap:2px;"><input class="init-input" data-id="${c.id}" value="${c.initiative}" data-tooltip="Инициатива · модификатор ${Number(c.initBonus)>=0?'+':''}${Number(c.initBonus)||0}"><button class="init-roll-btn" data-id="${c.id}" data-tooltip="Бросить 1d20 + бонус"><i class="fa-solid fa-dice-d20"></i> d20</button></div>
                     </div>
                     ${StrahdBossRules.isStrahd(c)&&c.strahdBoss?.armor?`<div class="armor-status" style="font-size:10px;line-height:1.4;color:#b9e8f4">Броня ${c.strahdBoss.armorHp}/150 · Сопр.: холод, огонь, излучение · Иммун.: молния, яд</div>`:''}${StrahdBossRules.isStrahd(c)?`<div class="heart-status" style="font-size:10px;line-height:1.4;color:#f1bacb">${c.strahdBoss?.heartExists?`♥ Сердце скорби ${c.strahdBoss.heartHp}/100 · ${c.strahdBoss.heartHp>0?'+30 ХП в начале хода':'разрушено, лечения нет'}`:'♡ Сердце скорби: связь отключена'}</div>`:''}${raceClassHtml}<div class="card-senses">${cardSenses}</div>${statsHtml}${spellHtml}
                     ${!c.isMonster ? HeroCard.quick(c) : ''}
-                    <div class="active-conditions">${compactConditions(c)?'':activeConditionsHtml}${(c.activeSpellEffects||[]).map(effect=>`<button class="spell-effect-remove" data-effect="${escapeHtml(effect.id)}" data-tooltip="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}" aria-label="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}">✨ ${escapeHtml(effect.name)}${Number.isFinite(effect.expiresRound)?` · ${Math.max(0,effect.expiresRound-currentRound)}р`:``} ×</button>`).join('')}</div>
+                    <div class="active-conditions">${c.hasteRecovery?'<button class="haste-recovery" data-tooltip="До конца следующего хода нельзя перемещаться и совершать действия. Нажмите для ручного снятия.">Вялость ×</button>':''}${compactConditions(c)?'':activeConditionsHtml}${(c.activeSpellEffects||[]).map(effect=>`<button class="spell-effect-remove" data-effect="${escapeHtml(effect.id)}" data-tooltip="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}" aria-label="${escapeHtml(CombatLabels.effectTooltip(effect,combatants))}">✨ ${escapeHtml(effect.name)}${Number.isFinite(effect.expiresRound)?` · ${Math.max(0,effect.expiresRound-currentRound)}р`:``} ×</button>`).join('')}</div>
+                    ${isCurrent&&c.rechargePending?.length?'<button class="recharge-reminder" data-tooltip="'+escapeHtml(c.rechargePending.map(k=>k.split('|').slice(1).join('|')).join(' · '))+'">Бросьте к6 · перезарядка ('+c.rechargePending.length+')</button>':''}
                     ${concentrationHtml}
                     <div class="hp-panel">
-                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="урон" data-tooltip="Урон или лечение · колесо ±1 · Shift + колесо ±5"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон">⚔️</button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение">💚</button>${c.isMonster ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap;"><input type="text" id="dmgVal-${c.id}" class="dmg-quick" placeholder="Урон / лечение" inputmode="numeric" data-tooltip="Урон или лечение · колесо ±1 · Shift + колесо ±5"><button class="action-icon apply-dmg" data-id="${c.id}" data-tooltip="Нанести урон · Enter"><i class="fa-solid fa-khanda"></i></button><button class="action-icon half-dmg" data-id="${c.id}" data-tooltip="Половина урона">½</button><button class="action-icon quarter-dmg" data-id="${c.id}" data-tooltip="Четверть урона">¼</button><button class="action-icon double-dmg" data-id="${c.id}" data-tooltip="Двойной урон">×2</button><button class="action-icon heal-btn" data-id="${c.id}" data-tooltip="Лечение"><i class="fa-solid fa-heart-pulse"></i></button>${c.isMonster ? `<button class="action-icon random-hp" data-id="${c.id}" data-tooltip="${randomHpTooltip}"><i class="fa-solid fa-dice"></i></button>` : ''}</div>
                         <div><span>❤️ </span><input class="hp-input" data-id="${c.id}" value="${c.currentHp}" data-tooltip="Текущие хиты">/<input class="max-hp-input" data-id="${c.id}" value="${c.maxHp}" data-tooltip="Максимум хитов"></div>
                         <div><span><i class="fa-solid fa-heart-circle-plus"></i> Врем </span><input class="temp-input" data-id="${c.id}" value="${c.tempHp}" data-tooltip="Временные хиты"></div>
                         <button class="remove-btn" data-id="${c.id}" data-tooltip="Удалить персонажа"><i class="fa-solid fa-trash"></i></button>
@@ -3098,31 +3148,58 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                     <div class="log-area">${c.log.slice(0,2).map(l=>`<div title="${escapeHtml(l)}">${escapeHtml(l)}</div>`).join('')}</div>
                 </div>
             </div>`;
+            let el=previous;
+            if(view?.owner!==c||view.html!==html){
+                const template=document.createElement('template');
+                template.innerHTML=html;
+                el=template.content.firstElementChild;
+                if(view?.owner===c){
+                    const quick=previous.querySelector('.dmg-quick');
+                    if(quick)el.querySelector('.dmg-quick').value=quick.value;
+                    if(previous.querySelector('.conditions-list:not(.hero-condition-icons)')?.style.display==='flex')
+                        el.querySelector('.conditions-list').style.display='flex';
+                }
+                cardViews.set(el,{owner:c,html});
+                refreshed.add(c);
+                if(previous)previous.replaceWith(el);
+            }
+            if(grid.children[idx]!==el)grid.insertBefore(el,grid.children[idx]||null);
         });
+        for(const removed of oldCards.values())removed.remove();
         PlayerDisplay.publish(combatants,currentTurnIndex,currentRound);
-        grid.innerHTML = html;
-        combatants.forEach(c => {
-            const cardDiv = document.querySelector(`.combat-card[data-combat-id="${c.id}"]`);
+        combatants.forEach((c,idx) => {
+            if(!refreshed.has(c))return;
+            const cardDiv = grid.children[idx];
             if (cardDiv) attachDragEvents(cardDiv, c.id);
             const knowledgeBtn=cardDiv?.querySelector('.monster-knowledge');if(knowledgeBtn)knowledgeBtn.onclick=()=>{knownMonsterTypes=CombatLabels.toggleKnowledge(combatants,c,knownMonsterTypes);renderCombat();saveCurrentStateToSession();};
             if (cardDiv && !c.isMonster) HeroCard.bind(cardDiv, c, () => { renderCombat(); saveCurrentStateToSession(); });
             for(const btn of cardDiv.querySelectorAll('.legendary-spend,.legendary-restore'))btn.onclick=()=>{const key=btn.dataset.resource;if(btn.classList.contains('legendary-spend')){if(!MonsterMechanics.spend(c,key))return;addLog(c,key==='actions'?'✨ Легендарное действие: −1':'🛡 Легендарное сопротивление: −1');}else{const r=c.legendaryResources[key];if(!r.used)return;r.used--;addLog(c,'✨ Восстановлен легендарный заряд');}renderCombat();saveCurrentStateToSession();};
             cardDiv.querySelector('.coven-manage')?.addEventListener('click',()=>showCovenEditor(c));
             const burger = cardDiv.querySelector('.info-burger');
+            cardDiv.querySelector('.recharge-reminder')?.addEventListener('click',()=>{
+                showMonsterDetails(c.sourceName||c.name,false,c.id);
+                document.querySelector('#detailModal .ability-spend:not([data-cost])')?.scrollIntoView({block:'center'});
+            });
+            if(c.isMonster){
+                const m=fullMonstersMap.get((c.sourceName||c.name).toLowerCase());
+                if(m)cardDiv.querySelectorAll('.hero-stat-summary>div').forEach((el,i)=>{
+                    el.dataset.tooltip=Bestiary.abilityHint({...m,stats:c.stats},['str','dex','con','int','wis','cha'][i]);
+                });
+            }
             if (burger) burger.onclick = (e) => { e.stopPropagation(); if (c.isMonster) showMonsterDetails(c.sourceName||c.name,false,c.id); else showHeroDetails(c); };
-            document.querySelectorAll(`.name-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { if(c.isMonster)c.sourceName||=c.name;c.name = e.target.value; renderCombat(); saveCurrentStateToSession(); });
-            document.querySelectorAll(`.ac-edit[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { c.ac = lssNumber(e.target.value, 10); if (!c.isMonster) { c.heroControls.baseAc = c.ac - (c.heroControls.shield ? 2 : 0) - c.heroControls.items.reduce((sum, item) => sum + (item.enabled ? lssNumber(item.bonus, 0) : 0), 0); } renderCombat(); saveCurrentStateToSession(); });
-            document.querySelectorAll(`.init-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => {
+            cardDiv.querySelectorAll(`.name-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { if(c.isMonster)c.sourceName||=c.name;c.name = e.target.value; renderCombat(); saveCurrentStateToSession(); });
+            cardDiv.querySelectorAll(`.ac-edit[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { const value=lssNumber(e.target.value,c.ac); if(c.isMonster){c.ac=value;if(c.spellEffectBaseAc!=null)c.spellEffectBaseAc=value-SpellEffects.hasteBonus(c)-FeatRules.total(c,'ac');}else HeroCard.setArmorClass(c,value); renderCombat(); saveCurrentStateToSession(); });
+            cardDiv.querySelectorAll(`.init-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => {
                 c.initiative = parseInt(e.target.value) || 0;
                 renderCombat();
                 saveCurrentStateToSession();
             });
-            document.querySelectorAll(`.init-roll-btn[data-id="${c.id}"]`).forEach(btn => btn.onclick = () => rollInitiative(c));
-            document.querySelectorAll(`.hp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { const value=e.target.value.trim();if(!/^\d+$/.test(value)){e.target.value=c.currentHp;return;}c.currentHp = Math.min(c.maxHp, Number(value)); renderCombat(); saveCurrentStateToSession(); });
-            document.querySelectorAll(`.max-hp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { const value=e.target.value.trim();if(!/^\d+$/.test(value)||Number(value)<1){e.target.value=c.maxHp;return;}c.maxHp = Number(value); if(c.currentHp > c.maxHp) c.currentHp = c.maxHp; renderCombat(); saveCurrentStateToSession(); });
-            document.querySelectorAll(`.temp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { c.tempHp = Math.max(0, parseInt(e.target.value)||0); renderCombat(); saveCurrentStateToSession(); });
-            document.querySelector(`.concentration-pass[data-id="${c.id}"]`)?.addEventListener('click',()=>resolveConcentration(c,true));
-            document.querySelector(`.concentration-fail[data-id="${c.id}"]`)?.addEventListener('click',()=>resolveConcentration(c,false));
+            cardDiv.querySelectorAll(`.init-roll-btn[data-id="${c.id}"]`).forEach(btn => btn.onclick = () => rollInitiative(c));
+            cardDiv.querySelectorAll(`.hp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { const value=e.target.value.trim();if(!/^\d+$/.test(value)){e.target.value=c.currentHp;return;}c.currentHp = Math.min(c.maxHp, Number(value)); if(!c.currentHp&&c.conditions.has("Концентрация"))SpellEffects.endConcentration(combatants,c); renderCombat(); saveCurrentStateToSession(); });
+            cardDiv.querySelectorAll(`.max-hp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { const value=e.target.value.trim();if(!/^\d+$/.test(value)||Number(value)<1){e.target.value=c.maxHp;return;}c.maxHp = Number(value); if(c.currentHp > c.maxHp) c.currentHp = c.maxHp; renderCombat(); saveCurrentStateToSession(); });
+            cardDiv.querySelectorAll(`.temp-input[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => { c.tempHp = Math.max(0, parseInt(e.target.value)||0); renderCombat(); saveCurrentStateToSession(); });
+            cardDiv.querySelector(`.concentration-pass[data-id="${c.id}"]`)?.addEventListener('click',()=>resolveConcentration(c,true));
+            cardDiv.querySelector(`.concentration-fail[data-id="${c.id}"]`)?.addEventListener('click',()=>resolveConcentration(c,false));
             const dmgField = document.getElementById(`dmgVal-${c.id}`);
             if (dmgField) {
                 dmgField.addEventListener('wheel',e=>{
@@ -3133,24 +3210,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                     dmgField.value=String(Math.max(0,value-Math.sign(e.deltaY)*(e.shiftKey?5:1)));
                 },{passive:false});
                 dmgField.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();e.stopPropagation();const value=Number(dmgField.value.trim());if(Number.isFinite(value)&&value>0){const damage=Math.floor(value);dmgField.value='';applyDamage(c,damage);}}};
-                document.querySelector(`.apply-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, val); else applyDamage(c, 0); dmgField.value = ''; };
-                document.querySelector(`.half-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, Math.floor(val/2)); dmgField.value = ''; };
-                document.querySelector(`.quarter-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, Math.floor(val/4)); dmgField.value = ''; };
-                document.querySelector(`.double-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyDamage(c, val*2); dmgField.value = ''; };
-                document.querySelector(`.heal-btn[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); if(val) applyHeal(c, val); dmgField.value = ''; };
-                if (c.isMonster) document.querySelector(`.random-hp[data-id="${c.id}"]`).onclick = () => randomizeHealth(c);
+                cardDiv.querySelector(`.apply-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, val); };
+                cardDiv.querySelector(`.half-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, Math.floor(val/2)); };
+                cardDiv.querySelector(`.quarter-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, Math.floor(val/4)); };
+                cardDiv.querySelector(`.double-dmg[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyDamage(c, val*2); };
+                cardDiv.querySelector(`.heal-btn[data-id="${c.id}"]`).onclick = () => { let val = parseInt(dmgField.value); dmgField.value = ''; if(val) applyHeal(c, val); };
+                if (c.isMonster) cardDiv.querySelector(`.random-hp[data-id="${c.id}"]`).onclick = () => randomizeHealth(c);
             }
-            document.querySelector(`.remove-btn[data-id="${c.id}"]`).onclick = () => { combatants = combatants.filter(x=>x.id !== c.id); if(currentTurnIndex>=combatants.length) currentTurnIndex=0; renderCombat(); saveCurrentStateToSession(); };
-            document.querySelectorAll(`.condition-badge[data-id="${c.id}"]`).forEach(badge => badge.onclick = (e) => { e.stopPropagation(); toggleCondition(c, badge.dataset.cond); });
-            document.querySelectorAll(`.use-slot[data-id="${c.id}"]`).forEach(btn => btn.onclick = (e) => { e.stopPropagation(); const level = btn.dataset.level; if (c.spellSlots[level] && c.spellSlots[level].used < c.spellSlots[level].max) { c.spellSlots[level].used = (c.spellSlots[level].used || 0) + 1; renderCombat(); saveCurrentStateToSession(); } });
-            document.querySelectorAll(`.restore-slot[data-id="${c.id}"]`).forEach(btn => btn.onclick = (e) => { e.stopPropagation(); const level = btn.dataset.level; if (c.spellSlots[level] && c.spellSlots[level].used > 0) { c.spellSlots[level].used--; renderCombat(); saveCurrentStateToSession(); } });
-            document.querySelectorAll(`.hero-slot-max[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => {
+            cardDiv.querySelector(`.remove-btn[data-id="${c.id}"]`).onclick = () => { const current=combatants[currentTurnIndex];SpellEffects.leaveCombat(combatants,c);combatants = combatants.filter(x=>x!==c);if(current!==c)currentTurnIndex=Math.max(0,combatants.indexOf(current));else if(currentTurnIndex>=combatants.length)currentTurnIndex=0; renderCombat(); saveCurrentStateToSession(); };
+            cardDiv.querySelectorAll(`.condition-badge[data-id="${c.id}"]`).forEach(badge => badge.onclick = (e) => { e.stopPropagation(); toggleCondition(c, badge.dataset.cond); });
+            cardDiv.querySelectorAll(`.use-slot[data-id="${c.id}"]`).forEach(btn => btn.onclick = (e) => { e.stopPropagation(); const level = btn.dataset.level; if (c.spellSlots[level] && c.spellSlots[level].used < c.spellSlots[level].max) { c.spellSlots[level].used = (c.spellSlots[level].used || 0) + 1; renderCombat(); saveCurrentStateToSession(); } });
+            cardDiv.querySelectorAll(`.restore-slot[data-id="${c.id}"]`).forEach(btn => btn.onclick = (e) => { e.stopPropagation(); const level = btn.dataset.level; if (c.spellSlots[level] && c.spellSlots[level].used > 0) { c.spellSlots[level].used--; renderCombat(); saveCurrentStateToSession(); } });
+            cardDiv.querySelectorAll(`.hero-slot-max[data-id="${c.id}"]`).forEach(inp => inp.onchange = e => {
                 const slot = c.spellSlots[inp.dataset.level];
                 slot.max = Math.max(0, Math.floor(lssNumber(e.target.value, 0)));
                 slot.used = Math.min(slot.used || 0, slot.max);
                 renderCombat(); saveCurrentStateToSession();
             });
-            const condHeader = document.querySelector(`.conditions-header[data-id="${c.id}"]`);
+            const condHeader = cardDiv.querySelector(`.conditions-header[data-id="${c.id}"]`);
             const condDiv = document.getElementById(`conds-${c.id}`);
             if (condHeader && condDiv) {
                 condHeader.onclick = (e) => { 
@@ -3165,6 +3242,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                     let span = document.createElement(compactConditions(c)?'button':'div');
                     span.className = `cond-item ${getConditionClass(cond)} ${active ? 'active' : ''}`;
                     span.innerText = cond==="Истощённый" && c.exhaustion>0 ? `Истощённый (${c.exhaustion})` : cond;
+                    span.dataset.tooltip=conditionHints[cond]||cond;
                     if(compactConditions(c)){span.type='button';span.dataset.tooltip=span.innerText+' · '+(conditionHints[cond]||'')+' · нажмите для переключения';span.setAttribute('aria-label',span.innerText);span.setAttribute('aria-pressed',String(active));span.innerHTML='<i class="fa-solid '+conditionIcons[cond]+'"></i>'+(cond==='Истощённый'&&c.exhaustion?'<small>'+c.exhaustion+'</small>':'');}
                     span.onclick = (e) => { e.stopPropagation(); toggleCondition(c, cond); };
                     condDiv.appendChild(span);
@@ -3174,6 +3252,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
                 if(!compactConditions(c))condDiv.appendChild(reset);
             }
         });
+        if(field&&!focus.isConnected){
+            const replacement=grid.querySelector('[data-combat-id="'+focusedCard.dataset.combatId+'"] .'+CSS.escape(field));
+            if(replacement){replacement.focus({preventScroll:true});if(selection[0]!=null)replacement.setSelectionRange(...selection);}
+        }
     }
         document.addEventListener('click', function closeCondPanels(e) {
             if (!e.target.closest('.conditions-header') && !e.target.closest('.conditions-list')) {
@@ -3196,14 +3278,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     document.getElementById('toggleSpellsBtn').onclick = showAllSpells;
     document.getElementById('sortInitBtn').onclick = sortByInitiative;
     document.getElementById('addHeroBtn').onclick = addHero;
-    document.getElementById('clearMonstersBtn').onclick = () => { combatants = combatants.filter(c => !c.isMonster || c.isAlly); currentTurnIndex=0; renderCombat(); saveCurrentStateToSession(); };
+    document.getElementById('clearMonstersBtn').onclick = () => { for(const c of combatants.filter(c=>c.isMonster&&!c.isAlly))SpellEffects.leaveCombat(combatants,c);combatants = combatants.filter(c => !c.isMonster || c.isAlly); currentTurnIndex=0; renderCombat(); saveCurrentStateToSession(); };
     document.getElementById('undoCombatBtn').onclick=undoCombatAction;
     document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.code==='KeyZ'||['z','я'].includes(e.key.toLowerCase()))&&!e.shiftKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')){e.preventDefault();undoCombatAction();}});
     document.getElementById('rollAllInitBtn').onclick = () => rollGroupedMonsterInitiative(false);
     document.getElementById('rollEveryoneInitBtn').onclick = () => rollGroupedMonsterInitiative(true);
     document.getElementById('nextTurnBtnTop').onclick = nextTurn;
     document.getElementById('prevTurnBtnTop').onclick = prevTurn;
-    document.getElementById('nextRoundBtnTop').onclick = () => { currentRound++; document.getElementById('roundNumberTop').innerText = currentRound; addLog(combatants[0] || {log:[]}, `🌕 Раунд ${currentRound}`); renderCombat(); saveCurrentStateToSession(); };
+    document.getElementById('nextRoundBtnTop').onclick = () => { currentRound++; SpellEffects.advance(combatants,currentRound); document.getElementById('roundNumberTop').innerText = currentRound; addLog(combatants[0] || {log:[]}, `🌕 Раунд ${currentRound}`); renderCombat(); saveCurrentStateToSession(); };
     document.getElementById('resetRoundBtnTop').onclick = resetRound;
     document.getElementById('importJsonBtn').onclick = () => document.getElementById('jsonFileInput').click();
     document.getElementById('jsonFileInput').onchange = e => { if(e.target.files[0]){ const reader = new FileReader(); reader.onload = ev => importFromJSON(ev.target.result); reader.readAsText(e.target.files[0]); } e.target.value=''; };
@@ -3239,8 +3321,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     }
     function closeOneModal(modal) {
         if(modal.id==='covenEditor'){modal.remove();return;}
-        if(modal.id==='detailModal' && monsterHistory.length){const previous=monsterHistory.pop();showMonsterDetails(previous.name,true);const inner=modal.querySelector('.modal-content');if(inner)inner.scrollTop=previous.scroll;return;}
-        modal.style.display='none';if(modal.id==='spellDetailModal')modal.style.zIndex='';if(modal.id==='detailModal'){activeMonsterName=null;monsterHistory.length=0;}
+        if(modal.id==='detailModal' && monsterHistory.length){const previous=monsterHistory.pop();showMonsterDetails(previous.name,true,previous.combatId);const inner=modal.querySelector('.modal-content');if(inner)inner.scrollTop=previous.scroll;return;}
+        modal.style.display='none';if(modal.id==='spellDetailModal')modal.style.zIndex='';if(modal.id==='detailModal'){activeMonsterName=null;activeMonsterCombatId=null;monsterHistory.length=0;}
     }
     const openedWindows=[];
     const windowObserver=new MutationObserver(records=>{for(const record of records){const el=record.target;if(!el.classList.contains('modal'))continue;const i=openedWindows.indexOf(el);if(i>=0)openedWindows.splice(i,1);if(getComputedStyle(el).display!=='none')openedWindows.push(el);}});
@@ -3258,8 +3340,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
     }
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !e.repeat) { e.preventDefault();closeTopModal(); }
+        if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('[contenteditable],input,textarea,select,.modal,dialog')||openedWindows.some(w=>w.isConnected&&w.style.display==='flex'))return;
         if (e.key === 'ArrowRight' && !e.target.matches('input, select, textarea')) { e.preventDefault(); nextTurn(); }
         if (e.key === 'ArrowLeft' && !e.target.matches('input, select, textarea')) { e.preventDefault(); prevTurn(); }
+    });
+    document.addEventListener('keydown',e=>{
+        if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&e.target.matches('.dice-formula-link,.spell-link')){
+            e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:e.shiftKey,altKey:e.altKey}));
+        }
     });
     document.addEventListener('click', (e) => {
         const diceLink = e.target.closest('.dice-formula-link');
@@ -3267,7 +3355,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
             e.preventDefault();
             e.stopPropagation();
             const formula = diceLink.getAttribute('data-formula') || '';
-            const result = rollDiceFormula(formula);
+            const result = EncounterTools.roll(formula,e,rollDiceFormula);
             let modal=document.getElementById('diceResultModal');if(!modal){modal=document.createElement('div');modal.id='diceResultModal';modal.className='modal';modal.innerHTML='<div class="dice-result-panel" role="dialog" aria-label="Результат броска"><button class="dice-result-close" aria-label="Закрыть">×</button><span>БРОСОК КОСТЕЙ</span><h3></h3><div class="dice-result-total"></div><p></p></div>';document.body.append(modal);modal.querySelector('button').onclick=()=>closeOneModal(modal);}
             modal.querySelector('h3').textContent=formula.replace(/([+-])/g,' $1 ');modal.querySelector('.dice-result-total').textContent=result.total;modal.querySelector('p').textContent=result.details.join(' + ');modal.style.display='flex';
             return;
@@ -3384,6 +3472,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ally-toggle');i
         loadSpells(),
         loadUuidMap()   // <-- обязательно!
      ]).then(async () => {
+        monstersLibrary=Bestiary.reconcileCatalogue(monstersLibrary,fullMonstersMap);
         try{
             const response=await fetch('strahd-supplements.json?v=4');
             if(!response.ok)throw new Error('HTTP '+response.status);
